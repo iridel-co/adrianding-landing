@@ -50,14 +50,14 @@ export function WorkshopPricing({
       label: ended ? "Early Bird · Ended" : "Early Bird",
       price: earlyBird.centavos,
       active,
-      expired: ended,
+      unavailable: now !== null && !active,
       note: active ? countdown : ended ? "Offer ended" : "Upcoming offer",
     },
     {
       label: "Regular fee",
       price: regular,
       active: !active,
-      expired: false,
+      unavailable: false,
       note: "per person",
     },
   ]
@@ -79,7 +79,7 @@ export function WorkshopPricing({
             <p
               className={cn(
                 "mt-1 text-xl font-bold tabular-nums sm:text-3xl",
-                rate.expired && "line-through"
+                rate.unavailable && "line-through"
               )}
             >
               <Price centavos={rate.price} />
@@ -139,7 +139,7 @@ export function WorkshopPricing({
                           className={cn(
                             amountClass,
                             tier.discount !== discount && "invisible",
-                            rate.expired && "line-through"
+                            rate.unavailable && "line-through"
                           )}
                         >
                           <Price
