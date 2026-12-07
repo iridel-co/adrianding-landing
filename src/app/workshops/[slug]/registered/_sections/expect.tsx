@@ -15,10 +15,10 @@ import type { Workshop } from "@/lib/workshops"
 
 export function RegisteredExpect({
   workshop,
-  groupAttendees,
+  groupSize,
 }: {
   workshop: Workshop
-  groupAttendees?: string[]
+  groupSize?: number
 }) {
   return (
     <section className="bg-background py-16 lg:py-24">
@@ -58,32 +58,11 @@ export function RegisteredExpect({
                 value={
                   <span className="flex flex-wrap items-center gap-2">
                     <span>{workshop.price}</span>
-                    {groupAttendees && (
-                      <GroupBookingBadge count={groupAttendees.length} />
-                    )}
+                    {groupSize && <GroupBookingBadge count={groupSize} />}
                   </span>
                 }
               />
             </dl>
-
-            {groupAttendees && (
-              <div className="border-border/60 rounded-lg border p-4">
-                <h3 className="font-semibold">People booked</h3>
-                <ul className="mt-3 space-y-2 text-sm [overflow-wrap:anywhere]">
-                  {groupAttendees.map((name, index) => (
-                    <li key={index}>
-                      {name}
-                      {index === 0 && (
-                        <span className="text-muted-foreground">
-                          {" "}
-                          · Point person
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
 
             <div className="bg-muted/50 rounded-lg p-6">
               <p className="text-foreground text-sm font-semibold tracking-[0.08em] uppercase">

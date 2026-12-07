@@ -31,8 +31,8 @@ export function RegisteredPayment({
                 </p>
                 <p className="mt-1.5 flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-[-0.01em] lg:text-3xl">
                   <span>{workshop.price}</span>
-                  {receipt.groupAttendees && (
-                    <GroupBookingBadge count={receipt.groupAttendees.length} />
+                  {receipt.groupSize && (
+                    <GroupBookingBadge count={receipt.groupSize} />
                   )}
                 </p>
               </div>

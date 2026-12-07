@@ -39,7 +39,7 @@ const receiptSchema = z.discriminatedUnion("kind", [
     schedule: z.string(),
     venue: z.string(),
     price: z.string(),
-    groupAttendees: z.array(z.string().trim().min(1)).min(2).optional(),
+    groupSize: z.number().int().min(2).optional(),
     result: registrationAcceptedSchema,
   }),
   receiptFields.options[1].extend({
