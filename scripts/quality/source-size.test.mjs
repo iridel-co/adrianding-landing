@@ -101,3 +101,15 @@ test("nontext source files report errors rather than disappearing", () =>
     write("invalid.tsx", Buffer.from([0xff]))
     assert.equal(inspectSourceSize(root, config()).errors.length, 2)
   }))
+
+test("tracked ceilings reject growth and apply the default limit to new files", () =>
+  fixture((root, write) => {
+    write("legacy.ts", "1\n2\n3\n4\n5")
+    write("new.ts", "1\n2\n3\n4\n5")
+    const previous = (file) => (file === "src/legacy.ts" ? 5 : 0)
+    const inspect = () => inspectSourceSize(root, config(), undefined, previous)
+    assert.equal(inspect().errors.length, 1)
+    assert.match(inspect().errors[0], /new.ts.*maximum 4/)
+    write("legacy.ts", "1\n2\n3\n4\n5\n6")
+    assert.match(inspect().errors[0], /legacy.ts.*maximum 5/)
+  }))

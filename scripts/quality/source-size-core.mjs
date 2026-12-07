@@ -56,7 +56,8 @@ export function countSourceLines(bytes) {
 export function inspectSourceSize(
   root,
   config,
-  today = new Date().toISOString().slice(0, 10)
+  today = new Date().toISOString().slice(0, 10),
+  previousSize
 ) {
   validateSizeConfig(config)
   const files = []
@@ -90,7 +91,12 @@ export function inspectSourceSize(
       errors.push(`${file}: override expired ${override.expires}`)
     if (override && counts.nonempty <= config.maxLines)
       errors.push(`${file}: unused override; remove it`)
-    const max = override?.maxLines ?? config.maxLines
+    const max = previousSize
+      ? Math.max(
+          config.maxLines,
+          counts.nonempty > config.maxLines ? previousSize(file) : 0
+        )
+      : (override?.maxLines ?? config.maxLines)
     const message = `${file}: ${counts.nonempty} nonempty / ${counts.physical} physical lines (maximum ${max})`
     if (counts.nonempty > max) errors.push(message)
     else if (counts.nonempty > config.warnLines) warnings.push(message)

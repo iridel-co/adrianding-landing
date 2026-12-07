@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { sourceSizeBaseline } from "./source-size-baseline.mjs"
 import { inspectSourceSize } from "./source-size-core.mjs"
 
 try {
@@ -10,9 +11,14 @@ try {
       "utf8"
     )
   )
-  const result = inspectSourceSize(root, config)
+  const result = inspectSourceSize(
+    root,
+    config,
+    undefined,
+    sourceSizeBaseline(root, process.env.SOURCE_SIZE_BASE)
+  )
   console.log(
-    `Source size: ${result.rows.length} src .ts/.tsx/.css files; nonempty physical lines including comments (warn >${config.warnLines}, fail >${config.maxLines}; explicit per-file maxima). Generated output outside src is excluded.`
+    `Source size: ${result.rows.length} src .ts/.tsx/.css files; nonempty physical lines including comments (warn >${config.warnLines}, fail >${config.maxLines}; tracked baseline ceilings). Generated output outside src is excluded.`
   )
   result.warnings.forEach((message) => console.warn(`WARN ${message}`))
   result.errors.forEach((message) => console.error(`FAIL ${message}`))

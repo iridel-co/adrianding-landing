@@ -37,6 +37,15 @@ dirty files. Fetch a base separately when current remote evidence is needed.
 Staged scope selects index paths, but commands still inspect the working tree:
 it does not certify partially staged contents. No selected checks exits 2.
 
+## Source size
+
+The checker counts nonblank lines, including comments, in production source.
+It warns above 200 lines and limits new files to 300. Existing files above 300
+can stay the same size or shrink. Local runs compare against HEAD by default.
+Set SOURCE_SIZE_BASE to a trusted revision for branch-wide checks. CI uses
+the PR merge base or the previous push tip. Git-detected renames carry their
+previous ceiling, while copies and additions use the new-file limit.
+
 ## Evidence and known gaps
 
 Application browser coverage lives in `tests/browser/` with Playwright. Install
