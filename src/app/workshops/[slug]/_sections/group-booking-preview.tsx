@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react"
 import { useState } from "react"
 import { RegistrationReview } from "./registration-review"
 import { RegistrationAttendees } from "./registration-attendees"
+import { RegistrationScrollPane } from "./registration-scroll-pane"
 import { RegistrationFooter } from "./registration-footer"
 import { RegistrationContact } from "./registration-contact"
 import {
@@ -98,8 +99,8 @@ export function GroupBookingPreview({
         </div>
       )}
       {step === 1 && (
-        <div
-          className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1 [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin]"
+        <RegistrationScrollPane
+          className="space-y-4 pb-1"
           data-slot="group-booking-content"
         >
           <Accordion
@@ -140,11 +141,11 @@ export function GroupBookingPreview({
               </AccordionItem>
             ))}
           </Accordion>
-        </div>
+        </RegistrationScrollPane>
       )}
       {step === 2 && !confirmed && (
-        <div
-          className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1 [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin]"
+        <RegistrationScrollPane
+          className="space-y-4 pb-1"
           data-slot="group-booking-content"
         >
           <h3 className="text-lg font-semibold">Review your booking</h3>
@@ -165,7 +166,7 @@ export function GroupBookingPreview({
           >
             Simulate Early Bird ending
           </Button>
-        </div>
+        </RegistrationScrollPane>
       )}
       {step > 0 && !confirmed && (
         <div className="shrink-0">

@@ -30,6 +30,7 @@ import {
   registrationDefaults,
   useRegistrationDraft,
 } from "./registration-drafts"
+import { RegistrationScrollPane } from "./registration-scroll-pane"
 import { RegistrationFooter } from "./registration-footer"
 import { useRegistrationStepMotion } from "./use-registration-step-motion"
 import { Input } from "@/components/ui/input"
@@ -259,10 +260,9 @@ export function RegistrationForm({
           />
         </div>
       )}
-      <div
+      <RegistrationScrollPane
         hidden={showingGroup}
         data-slot="registration-content"
-        className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin]"
       >
         <fieldset
           disabled={locked || submitting}
@@ -370,7 +370,7 @@ export function RegistrationForm({
             date.
           </p>
         )}
-      </div>
+      </RegistrationScrollPane>
       {!showingGroup && (
         <RegistrationFooter
           phone={phone}
