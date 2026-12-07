@@ -58,7 +58,7 @@ export function RegistrationDialog({
           )
             event.preventDefault()
         }}
-        className="max-h-[90dvh] w-[calc(100%-2rem)] min-w-0 gap-6 overflow-x-hidden overflow-y-auto p-6 sm:max-w-2xl sm:p-10"
+        className="top-[calc(50%+var(--nav-h)/2)] max-h-[calc(100dvh-var(--nav-h)-2rem)] w-[calc(100%-2rem)] min-w-0 gap-6 overflow-x-hidden overflow-y-auto p-6 sm:max-w-2xl sm:p-10"
       >
         <DialogHeader className="gap-3">
           <DialogTitle className="text-3xl font-semibold tracking-tight">

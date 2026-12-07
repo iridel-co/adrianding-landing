@@ -78,13 +78,15 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
         {workshop.status === "past" ? (
           <PastCta workshop={workshop} />
         ) : (
-          <RegisterCta workshop={workshop} />
+          <RegisterCta workshop={workshop} groupPreview={groupPreview} />
         )}
         <TeamCta />
         {workshop.status !== "past" && <SupportBand />}
       </main>
       <SiteFooter />
-      {workshop.status === "open" && <StickyRegisterBar workshop={workshop} />}
+      {workshop.status === "open" && (
+        <StickyRegisterBar workshop={workshop} groupPreview={groupPreview} />
+      )}
     </>
   )
 }

@@ -6,7 +6,13 @@ import { getWorkshopAvailability } from "@/lib/workshop-availability"
 import type { Workshop } from "@/lib/workshops"
 import { RegistrationDialog } from "./registration-dialog"
 
-export function RegisterCta({ workshop }: { workshop: Workshop }) {
+export function RegisterCta({
+  workshop,
+  groupPreview,
+}: {
+  workshop: Workshop
+  groupPreview?: boolean
+}) {
   const availability = getWorkshopAvailability(workshop)
   return (
     <div id="workshop-register-cta" className="relative overflow-hidden">
@@ -32,7 +38,13 @@ export function RegisterCta({ workshop }: { workshop: Workshop }) {
             </span>
           </>
         }
-        actions={<RegistrationDialog workshop={workshop} variant="secondary" />}
+        actions={
+          <RegistrationDialog
+            workshop={workshop}
+            groupPreview={groupPreview}
+            variant="secondary"
+          />
+        }
       />
     </div>
   )

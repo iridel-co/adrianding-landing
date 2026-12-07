@@ -68,7 +68,6 @@ export function GroupBookingPreview({
     <div className="space-y-5">
       {step === 1 && (
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold">People in your group</h3>
           <p className="text-sm">
             {count} {count === 1 ? "person" : "people"}, including the point
             person

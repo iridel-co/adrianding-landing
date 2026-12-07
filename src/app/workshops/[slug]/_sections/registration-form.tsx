@@ -89,12 +89,12 @@ export function RegistrationForm({
     goTo,
   } = useStepNavigation(STEPS.length, submitting)
   const step = locked && attempt.answers ? STEPS.length - 1 : navigationStep
+  const showingGroup = group && step > 0
   const paneRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const previousStep = useRef(step)
 
   const {
-  const showingGroup = group && step > 0
     register,
     control: formControl,
     handleSubmit,
@@ -232,11 +232,16 @@ export function RegistrationForm({
         </h2>
       </div>
 
+      {step < 2 && (
+        <p className="text-muted-foreground mt-2 text-xs">
+          Fields are required unless marked optional.
+        </p>
+      )}
       {groupPreview && (
         <div
           ref={showingGroup ? paneRef : undefined}
           hidden={!showingGroup}
-          className="mt-6"
+          className="mt-4"
         >
           <GroupBookingPreview
             title={workshopTitle}
@@ -254,11 +259,6 @@ export function RegistrationForm({
         </div>
       )}
       <div hidden={group && step > 0}>
-        {step < 2 && (
-          <p className="text-muted-foreground mt-2 text-xs">
-            Fields are required unless marked optional.
-          </p>
-        )}
         <fieldset
           disabled={locked || submitting}
           className="m-0 min-w-0 border-0 p-0"

@@ -21,7 +21,13 @@ import { RegistrationDialog } from "./registration-dialog"
  * before it ever reaches the black footer avoids a light bar cutting across it
  * without needing any spacer at all.
  */
-export function StickyRegisterBar({ workshop }: { workshop: Workshop }) {
+export function StickyRegisterBar({
+  workshop,
+  groupPreview,
+}: {
+  workshop: Workshop
+  groupPreview?: boolean
+}) {
   const [shown, setShown] = useState(false)
 
   useEffect(() => {
@@ -93,6 +99,7 @@ export function StickyRegisterBar({ workshop }: { workshop: Workshop }) {
 
         <RegistrationDialog
           workshop={workshop}
+          groupPreview={groupPreview}
           triggerLabel="Register"
           className="max-w-full whitespace-normal"
           tabIndex={shown ? undefined : -1}
