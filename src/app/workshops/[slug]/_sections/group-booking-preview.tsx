@@ -25,8 +25,18 @@ import {
   type Person,
 } from "./group-booking-people"
 
-export function GroupBookingPreview({ title }: { title: string }) {
-  const [step, setStep] = useState(0)
+export function GroupBookingPreview({
+  title,
+  contact,
+  step,
+  setStep,
+}: {
+  title: string
+  contact: Person
+  step: number
+  setStep: (step: number) => void
+}) {
+  const [confirmed, setConfirmed] = useState(false)
   const [people, setPeople] = useState([blank])
   const [open, setOpen] = useState("")
   const [expired, setExpired] = useState(false)
@@ -42,50 +52,23 @@ export function GroupBookingPreview({ title }: { title: string }) {
     setPeople((current) =>
       current.map((entry, position) => (position === index ? person : entry))
     )
-  const complete = people.every(
-    ({ name, email, phone }) =>
-      name.trim() &&
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-      phone.replace(/\D/g, "").length >= 7
-  )
+  const complete = people
+    .slice(1)
+    .every(
+      ({ name, email, phone }) =>
+        name.trim() &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+        phone.replace(/\D/g, "").length >= 7
+    )
 
   return (
     <div className="space-y-5">
-      <p className="text-muted-foreground text-sm">
-        {step === 3 ? "Preview complete" : `Step ${step + 1} of 3`}
-      </p>
-      {step === 0 && (
-        <form
-          className="space-y-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            setStep(1)
-          }}
-        >
-          <h3 className="text-lg font-semibold">Who’s registering?</h3>
-          <PersonFields
-            person={people[0]}
-            update={(person) => update(0, person)}
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setPeople([examples[0], ...people.slice(1)])}
-            >
-              Fill sample details
-            </Button>
-            <Button type="submit" variant="brand">
-              Continue
-            </Button>
-          </div>
-        </form>
-      )}
       {step === 1 && (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">People in your group</h3>
           <p className="text-sm">
-            {count} {count === 1 ? "person" : "people"}, including you
+            {count} {count === 1 ? "person" : "people"}, including the point
+            person
           </p>
           <Accordion
             type="single"
@@ -109,6 +92,7 @@ export function GroupBookingPreview({ title }: { title: string }) {
                     update={(entry) => update(index + 1, entry)}
                   />
                   <Button
+                    type="button"
                     variant="ghost"
                     onClick={() => {
                       setPeople(
@@ -125,6 +109,7 @@ export function GroupBookingPreview({ title }: { title: string }) {
           </Accordion>
           <div className="flex flex-wrap gap-2">
             <Button
+              type="button"
               variant="outline"
               onClick={() => {
                 setPeople([...people, blank])
@@ -134,6 +119,7 @@ export function GroupBookingPreview({ title }: { title: string }) {
               Add another person
             </Button>
             <Button
+              type="button"
               variant="outline"
               onClick={() => {
                 setPeople([people[0], ...examples.slice(1)])
@@ -144,10 +130,11 @@ export function GroupBookingPreview({ title }: { title: string }) {
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" onClick={() => setStep(0)}>
+            <Button type="button" variant="ghost" onClick={() => setStep(0)}>
               Back
             </Button>
             <Button
+              type="button"
               variant="brand"
               disabled={count < 2 || !complete}
               onClick={() => setStep(2)}
@@ -157,14 +144,14 @@ export function GroupBookingPreview({ title }: { title: string }) {
           </div>
         </div>
       )}
-      {step === 2 && (
+      {step === 2 && !confirmed && (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Review your booking</h3>
           <ReviewDetails
             items={[
-              { label: "Point person", value: people[0].name, icon: UserRound },
-              { label: "Email", value: people[0].email, icon: Mail },
-              { label: "Mobile", value: people[0].phone, icon: Phone },
+              { label: "Point person", value: contact.name, icon: UserRound },
+              { label: "Email", value: contact.email, icon: Mail },
+              { label: "Mobile", value: contact.phone, icon: Phone },
             ]}
           />
           <ul className="text-sm">
@@ -185,10 +172,11 @@ export function GroupBookingPreview({ title }: { title: string }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" onClick={() => setStep(1)}>
+            <Button type="button" variant="ghost" onClick={() => setStep(1)}>
               Edit group
             </Button>
             <Button
+              type="button"
               variant="outline"
               disabled={expired}
               onClick={() => {
@@ -198,13 +186,17 @@ export function GroupBookingPreview({ title }: { title: string }) {
             >
               Simulate Early Bird ending
             </Button>
-            <Button variant="brand" onClick={() => setStep(3)}>
+            <Button
+              type="button"
+              variant="brand"
+              onClick={() => setConfirmed(true)}
+            >
               Confirm sample booking
             </Button>
           </div>
         </div>
       )}
-      {step === 3 && (
+      {step === 2 && confirmed && (
         <p role="status">
           Sample booking confirmed for {count} people. No registration was sent.
         </p>
@@ -218,7 +210,11 @@ export function GroupBookingPreview({ title }: { title: string }) {
               is {total}. Please review it before confirming.
             </DialogDescription>
           </DialogHeader>
-          <Button variant="brand" onClick={() => setShowExpiry(false)}>
+          <Button
+            type="button"
+            variant="brand"
+            onClick={() => setShowExpiry(false)}
+          >
             Review updated total
           </Button>
         </DialogContent>

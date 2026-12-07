@@ -1,7 +1,5 @@
 "use client"
 
-import { useState } from "react"
-import { GroupBookingPreview } from "./group-booking-preview"
 import { workshopVenue } from "@/lib/public-workshops"
 
 import {
@@ -38,14 +36,9 @@ export function RegistrationDialog({
   tabIndex,
   groupPreview = false,
 }: Props) {
-  const [group, setGroup] = useState(false)
   const availability = getWorkshopAvailability(workshop)
   return (
-    <Dialog
-      onOpenChange={(open) => {
-        if (!open) setGroup(false)
-      }}
-    >
+    <Dialog>
       <DialogTrigger asChild disabled={!availability.canRegister}>
         <Button
           variant={variant}
@@ -77,43 +70,18 @@ export function RegistrationDialog({
               : "Preview the registration form. Online registration is currently unavailable."}
           </DialogDescription>
         </DialogHeader>
-        {groupPreview && (
-          <div
-            role="group"
-            aria-label="Booking type"
-            className="flex flex-wrap gap-2"
-          >
-            <Button
-              variant={group ? "outline" : "brand"}
-              aria-pressed={!group}
-              onClick={() => setGroup(false)}
-            >
-              Just myself
-            </Button>
-            <Button
-              variant={group ? "brand" : "outline"}
-              aria-pressed={group}
-              onClick={() => setGroup(true)}
-            >
-              A group
-            </Button>
-          </div>
-        )}
-        {group ? (
-          <GroupBookingPreview title={workshop.title} />
-        ) : (
-          <RegistrationForm
-            slug={workshop.slug}
-            price={workshop.price}
-            workshopSessionId={workshop.workshopSessionId}
-            intake={workshop.intake}
-            workshopTitle={workshop.title}
-            schedule={workshop.schedule}
-            venue={workshopVenue(workshop.venue, workshop.city)}
-            availability={availability}
-            phone={workshop.contactPhone}
-          />
-        )}
+        <RegistrationForm
+          slug={workshop.slug}
+          price={workshop.price}
+          workshopSessionId={workshop.workshopSessionId}
+          intake={workshop.intake}
+          workshopTitle={workshop.title}
+          schedule={workshop.schedule}
+          venue={workshopVenue(workshop.venue, workshop.city)}
+          availability={availability}
+          phone={workshop.contactPhone}
+          groupPreview={groupPreview}
+        />
       </DialogContent>
     </Dialog>
   )

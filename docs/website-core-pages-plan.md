@@ -1,5 +1,13 @@
 # Website Design and Core Pages Delivery Plan
 
+### Booking type in the registration stepper
+
+The fixture-backed dialog uses one stepper. Step 1 pairs the existing contact
+fields with mutually exclusive Individual booking and Group booking options.
+The individual path uses the existing About you fields. The group path shows
+separately expandable attendee details before review. Six focused Chromium
+layout and interaction checks passed, including the Early Bird expiry popup.
+
 ### Embedded group booking preview
 
 The existing workshop reservation dialog offers the current individual form
