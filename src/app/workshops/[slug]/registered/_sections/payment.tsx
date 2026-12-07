@@ -1,3 +1,4 @@
+import { GroupBookingBadge } from "./group-booking-badge"
 import { Banknote, Mail } from "lucide-react"
 import { Reveal } from "@/app/_components/reveal"
 import type { WorkshopReceipt } from "@/app/_lib/handoff"
@@ -28,8 +29,11 @@ export function RegisteredPayment({
                 <p className="text-xs tracking-[0.14em] text-white/60 uppercase">
                   Investment
                 </p>
-                <p className="mt-1.5 text-2xl font-semibold tracking-[-0.01em] lg:text-3xl">
-                  {workshop.price}
+                <p className="mt-1.5 flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-[-0.01em] lg:text-3xl">
+                  <span>{workshop.price}</span>
+                  {receipt.groupAttendees && (
+                    <GroupBookingBadge count={receipt.groupAttendees.length} />
+                  )}
                 </p>
               </div>
               <div>

@@ -57,8 +57,7 @@ export function RegisteredConfirmed({
                 <span className="text-foreground font-medium">
                   {workshop.title}
                 </span>{" "}
-                was accepted. This page records that response; it does not show
-                current payment status.
+                was accepted.
               </>
             ) : (
               <>

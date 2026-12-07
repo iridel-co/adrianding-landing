@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+import { GroupBookingBadge } from "./group-booking-badge"
 import { workshopVenue } from "@/lib/public-workshops"
 import { CalendarDays, Check, MapPin, Tag } from "lucide-react"
 import { Reveal } from "@/app/_components/reveal"
@@ -11,7 +13,13 @@ import type { Workshop } from "@/lib/workshops"
  * so the two read as one document.
  */
 
-export function RegisteredExpect({ workshop }: { workshop: Workshop }) {
+export function RegisteredExpect({
+  workshop,
+  groupAttendees,
+}: {
+  workshop: Workshop
+  groupAttendees?: string[]
+}) {
   return (
     <section className="bg-background py-16 lg:py-24">
       <div className="mx-auto max-w-5xl px-6 sm:px-8">
@@ -44,8 +52,38 @@ export function RegisteredExpect({ workshop }: { workshop: Workshop }) {
                 label="Where"
                 value={workshopVenue(workshop.venue, workshop.city)}
               />
-              <Meta icon={Tag} label="Investment" value={workshop.price} />
+              <Meta
+                icon={Tag}
+                label="Investment"
+                value={
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span>{workshop.price}</span>
+                    {groupAttendees && (
+                      <GroupBookingBadge count={groupAttendees.length} />
+                    )}
+                  </span>
+                }
+              />
             </dl>
+
+            {groupAttendees && (
+              <div className="border-border/60 rounded-lg border p-4">
+                <h3 className="font-semibold">People booked</h3>
+                <ul className="mt-3 space-y-2 text-sm [overflow-wrap:anywhere]">
+                  {groupAttendees.map((name, index) => (
+                    <li key={index}>
+                      {name}
+                      {index === 0 && (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · Point person
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="bg-muted/50 rounded-lg p-6">
               <p className="text-foreground text-sm font-semibold tracking-[0.08em] uppercase">
@@ -74,7 +112,7 @@ function Meta({
 }: {
   icon: typeof CalendarDays
   label: string
-  value: string
+  value: ReactNode
 }) {
   return (
     <div>

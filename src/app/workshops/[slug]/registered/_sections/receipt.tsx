@@ -33,7 +33,10 @@ export function RegisteredReceipt({
       <RegisteredConfirmed workshop={selected} receipt={receipt} />
       {receipt && <RegisteredPayment workshop={selected} receipt={receipt} />}
       <RegisteredPrimer workshop={selected} />
-      <RegisteredExpect workshop={selected} />
+      <RegisteredExpect
+        workshop={selected}
+        groupAttendees={receipt?.groupAttendees}
+      />
     </>
   )
 }
