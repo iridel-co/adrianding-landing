@@ -16,11 +16,18 @@ import { cn } from "@/lib/utils"
  * - Selection uses ring token
  */
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  containerClassName,
+  ...props
+}: React.ComponentProps<"table"> & { containerClassName?: string }) {
   return (
     <div
       data-slot="table-container"
-      className="bg-card w-full overflow-auto rounded-lg border"
+      className={cn(
+        "bg-card w-full overflow-auto rounded-lg border",
+        containerClassName
+      )}
     >
       <table
         data-slot="table"

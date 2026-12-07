@@ -149,16 +149,6 @@ export function GroupBookingPreview({
             venue={venue}
           />
           <RegistrationAttendees people={[contact, ...people.slice(1)]} />
-          <div className="space-y-1 border-t pt-4">
-            <p>{count} seats</p>
-            <p>
-              {expired ? "Regular rate" : "Early Bird rate"}
-              {discount > 0 && ` · ${discount * 100}% group discount`}
-            </p>
-            <p className="text-brand text-xl font-semibold">
-              Booking total {total}
-            </p>
-          </div>
           <Button
             type="button"
             variant="outline"

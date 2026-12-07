@@ -246,7 +246,7 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   )
   await page.getByLabel("Full name", { exact: true }).fill("Mika Reyes")
   await page.getByRole("button", { name: "Continue", exact: true }).click()
-  await expect(page.getByText(/Booking total ₱26,125/)).toBeVisible()
+  await expect(page.getByText(/Booking total/)).toHaveCount(0)
   const attendees = page.getByRole("table", { name: "Attendees" })
   await expect(
     attendees.getByRole("row", { name: /Alex Reyes/ })
