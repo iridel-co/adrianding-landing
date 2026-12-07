@@ -99,7 +99,7 @@ export function GroupBookingPreview({
       )}
       {step === 1 && (
         <div
-          className="no-scrollbar min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1"
+          className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1 [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin]"
           data-slot="group-booking-content"
         >
           <Accordion
@@ -144,7 +144,7 @@ export function GroupBookingPreview({
       )}
       {step === 2 && !confirmed && (
         <div
-          className="no-scrollbar min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1"
+          className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1 [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin]"
           data-slot="group-booking-content"
         >
           <h3 className="text-lg font-semibold">Review your booking</h3>
