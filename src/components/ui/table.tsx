@@ -19,10 +19,18 @@ import { cn } from "@/lib/utils"
 function Table({
   className,
   containerClassName,
+  containerProps,
   ...props
-}: React.ComponentProps<"table"> & { containerClassName?: string }) {
+}: React.ComponentProps<"table"> & {
+  containerClassName?: string
+  containerProps?: Pick<
+    React.ComponentProps<"div">,
+    "tabIndex" | "role" | "aria-label"
+  >
+}) {
   return (
     <div
+      {...containerProps}
       data-slot="table-container"
       className={cn(
         "bg-card w-full overflow-auto rounded-lg border",
