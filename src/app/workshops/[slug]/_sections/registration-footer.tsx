@@ -23,7 +23,7 @@ export function RegistrationFooter({
   submitting?: boolean
 }) {
   return (
-    <div className="mt-3 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:flex-wrap-reverse sm:items-center sm:justify-between sm:gap-x-6">
+    <div className="mt-8 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:flex-wrap-reverse sm:items-center sm:justify-between sm:gap-x-6">
       <p className="text-muted-foreground/70 flex items-center gap-2 text-xs">
         <Phone className="size-3.5 shrink-0" />
         <span>
