@@ -273,7 +273,7 @@ export function RegistrationForm({
           disabled={locked || submitting}
           className="m-0 min-w-0 border-0 p-0"
         >
-          <div ref={paneRef} className="mt-10 space-y-5">
+          <div ref={paneRef} className="mt-6 space-y-5">
             {step === 0 && (
               <>
                 {groupPreview && (
