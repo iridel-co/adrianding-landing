@@ -18,46 +18,70 @@ import type { Person } from "./group-booking-people"
 
 export function RegistrationAttendees({ people }: { people: Person[] }) {
   const scrollable = people.length > 5
+  const columns = scrollable
+    ? "grid grid-cols-[minmax(0,44%)_minmax(0,31%)_minmax(0,25%)] sm:grid-cols-[minmax(0,34%)_minmax(0,40%)_minmax(0,26%)]"
+    : undefined
   return (
     <Table
-      className="table-fixed"
-      containerClassName={cn(
-        "border-border/60 bg-muted/30 rounded-xl shadow-none",
-        scrollable &&
-          "max-h-56 overflow-x-hidden overscroll-y-contain [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin]"
-      )}
-      containerProps={
-        scrollable
-          ? { tabIndex: 0, role: "region", "aria-label": "Attendee list" }
-          : undefined
-      }
+      role="table"
+      className={cn("table-fixed", scrollable && "block")}
+      containerClassName="border-border/60 bg-muted/30 rounded-xl shadow-none"
     >
       <TableCaption className="sr-only">Attendees</TableCaption>
       <TableHeader
-        className={scrollable ? "bg-muted sticky top-0 z-10" : undefined}
+        role="rowgroup"
+        className={
+          scrollable
+            ? "bg-muted block overflow-y-hidden [scrollbar-gutter:stable] [scrollbar-width:thin]"
+            : undefined
+        }
       >
-        <TableRow>
+        <TableRow role="row" className={columns}>
           <TableHead
+            role="columnheader"
             scope="col"
-            className="w-[44%] px-1.5 text-xs sm:w-[34%] sm:px-3 sm:text-sm"
+            className={cn(
+              "px-1.5 text-xs sm:px-3 sm:text-sm",
+              !scrollable && "w-[44%] sm:w-[34%]"
+            )}
           >
             Name
           </TableHead>
           <TableHead
+            role="columnheader"
             scope="col"
-            className="w-[31%] px-1.5 text-xs sm:w-[40%] sm:px-3 sm:text-sm"
+            className={cn(
+              "px-1.5 text-xs sm:px-3 sm:text-sm",
+              !scrollable && "w-[31%] sm:w-[40%]"
+            )}
           >
             Email
           </TableHead>
-          <TableHead scope="col" className="px-1.5 text-xs sm:px-3 sm:text-sm">
+          <TableHead
+            role="columnheader"
+            scope="col"
+            className="px-1.5 text-xs sm:px-3 sm:text-sm"
+          >
             Mobile
           </TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody
+        role="rowgroup"
+        aria-label={scrollable ? "Attendee list" : undefined}
+        tabIndex={scrollable ? 0 : undefined}
+        className={
+          scrollable
+            ? "block max-h-48 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-gutter:stable] [scrollbar-width:thin]"
+            : undefined
+        }
+      >
         {people.map((person, index) => (
-          <TableRow key={index}>
-            <TableCell className="px-1.5 font-medium [overflow-wrap:anywhere] whitespace-normal sm:px-3">
+          <TableRow key={index} role="row" className={columns}>
+            <TableCell
+              role="cell"
+              className="px-1.5 font-medium [overflow-wrap:anywhere] whitespace-normal sm:px-3"
+            >
               {index === 0 ? (
                 <span className="flex min-w-0 items-baseline gap-1 sm:gap-2">
                   <span
@@ -87,10 +111,16 @@ export function RegistrationAttendees({ people }: { people: Person[] }) {
                 person.name
               )}
             </TableCell>
-            <TableCell className="px-1.5 [overflow-wrap:anywhere] whitespace-normal sm:px-3">
+            <TableCell
+              role="cell"
+              className="px-1.5 [overflow-wrap:anywhere] whitespace-normal sm:px-3"
+            >
               {person.email}
             </TableCell>
-            <TableCell className="px-1.5 [overflow-wrap:anywhere] whitespace-normal tabular-nums sm:px-3">
+            <TableCell
+              role="cell"
+              className="px-1.5 [overflow-wrap:anywhere] whitespace-normal tabular-nums sm:px-3"
+            >
               {person.phone}
             </TableCell>
           </TableRow>
