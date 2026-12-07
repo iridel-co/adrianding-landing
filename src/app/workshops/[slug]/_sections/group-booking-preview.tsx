@@ -143,12 +143,12 @@ export function GroupBookingPreview({
       {step === 2 && !confirmed && (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Review your booking</h3>
-          <RegistrationAttendees people={[contact, ...people.slice(1)]} />
           <RegistrationReview
             workshopTitle={title}
             schedule={schedule}
             venue={venue}
           />
+          <RegistrationAttendees people={[contact, ...people.slice(1)]} />
           <div className="space-y-1 border-t pt-4">
             <p>{count} seats</p>
             <p>
