@@ -31,7 +31,7 @@ import {
   useRegistrationDraft,
 } from "./registration-drafts"
 import { RegistrationFooter } from "./registration-footer"
-import { gsap, useGSAP } from "@/app/_lib/gsap"
+import { useRegistrationStepMotion } from "./use-registration-step-motion"
 import { Input } from "@/components/ui/input"
 import type { WorkshopAvailability } from "@/lib/workshop-availability"
 import { cn } from "@/lib/utils"
@@ -94,6 +94,7 @@ export function RegistrationForm({
   const previousStep = useRef(step)
 
   const {
+  const showingGroup = group && step > 0
     register,
     control: formControl,
     handleSubmit,
@@ -133,22 +134,7 @@ export function RegistrationForm({
     if (recovered.success) reset(recovered.data)
   }, [attempt.answers, reset])
 
-  useGSAP(
-    () => {
-      const el = paneRef.current
-      if (!el) return
-      const mm = gsap.matchMedia()
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, x: 24 },
-          { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }
-        )
-      })
-      return () => mm.revert()
-    },
-    { dependencies: [step], scope: paneRef }
-  )
+  useRegistrationStepMotion(paneRef, step)
 
   const next = () =>
     advance((captured) =>
@@ -247,7 +233,11 @@ export function RegistrationForm({
       </div>
 
       {groupPreview && (
-        <div hidden={!group || step === 0} className="mt-6">
+        <div
+          ref={showingGroup ? paneRef : undefined}
+          hidden={!showingGroup}
+          className="mt-6"
+        >
           <GroupBookingPreview
             title={workshopTitle}
             schedule={schedule}
@@ -273,7 +263,10 @@ export function RegistrationForm({
           disabled={locked || submitting}
           className="m-0 min-w-0 border-0 p-0"
         >
-          <div ref={paneRef} className="mt-4 space-y-5">
+          <div
+            ref={showingGroup ? undefined : paneRef}
+            className="mt-4 space-y-5"
+          >
             {step === 0 && (
               <>
                 {groupPreview && (
