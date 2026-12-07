@@ -16,7 +16,7 @@ const amounts = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 2 })
 function Price({ centavos }: { centavos: number }) {
   return (
     <>
-      <span className="mr-[.05em] [font-family:system-ui,sans-serif] font-normal">
+      <span className="mr-[.05em] [font-family:Segoe_UI,Arial,sans-serif] text-[.77em] font-normal">
         ₱
       </span>
       {amounts.format(centavos / 100)}
@@ -64,37 +64,46 @@ export function WorkshopPricing({
   const amountClass = "col-start-1 row-start-1 whitespace-nowrap tabular-nums"
 
   return (
-    <section aria-label="Workshop investment" className="mt-8 space-y-4">
-      <h2 className="font-serif text-2xl">Workshop investment</h2>
-      <Card className="grid grid-cols-2 gap-0 overflow-hidden rounded-md p-0 shadow-none">
+    <section
+      aria-label="Workshop investment"
+      className="mt-8 space-y-4 font-sans"
+    >
+      <h2 className="font-serif text-[clamp(1.6rem,3vw,2rem)] leading-tight tracking-[-0.035em]">
+        Workshop investment
+      </h2>
+      <Card className="grid grid-cols-2 gap-0 overflow-hidden rounded-[5px] border-[#dad2d2] p-0 shadow-none">
         {prices.map((rate) => (
           <div
             key={rate.price}
             className={cn(
-              "p-3 text-center sm:p-4",
-              rate.active ? "bg-brand text-brand-foreground" : "bg-muted/40"
+              "px-3 py-[15px] text-center sm:px-5 sm:py-[17px]",
+              rate.active ? "bg-brand text-brand-foreground" : "bg-[#faf8f6]"
             )}
           >
-            <p className="text-xs font-semibold uppercase">{rate.label}</p>
+            <p className="text-[11px] font-semibold tracking-[0.13em] uppercase">
+              {rate.label}
+            </p>
             <p
               className={cn(
-                "mt-1 text-xl font-bold tabular-nums sm:text-3xl",
-                rate.unavailable && "line-through"
+                "mt-1 text-[clamp(1.625rem,3vw,2.6875rem)] leading-tight font-[750] tracking-[-0.035em] tabular-nums",
+                rate.unavailable && "text-muted-foreground line-through"
               )}
             >
               <Price centavos={rate.price} />
             </p>
-            <p className="mt-1 text-xs">{rate.note}</p>
+            <p className={cn("mt-1 text-xs", rate.active && "font-semibold")}>
+              {rate.note}
+            </p>
           </div>
         ))}
       </Card>
-      <Card className="rounded-md p-3 shadow-none sm:p-4">
+      <Card className="rounded-[5px] border-[#dad2d2] px-2.5 pt-3 pb-2 shadow-none sm:px-5 sm:pt-[17px]">
         <table className="w-full text-sm">
           <caption className="pb-3 text-left font-semibold">
             Compare rates per person
           </caption>
           <thead>
-            <tr className="border-t">
+            <tr className="text-muted-foreground border-t border-[#e8e0de] text-xs">
               <th scope="col" className="py-2 text-left font-medium">
                 Booking size
               </th>
@@ -104,7 +113,7 @@ export function WorkshopPricing({
                   scope="col"
                   className={cn(
                     "font-medium",
-                    rate.active && "text-brand font-bold"
+                    rate.active && "text-brand font-[750]"
                   )}
                 >
                   {index === 0 ? "Early Bird" : "Regular"}
@@ -114,7 +123,7 @@ export function WorkshopPricing({
           </thead>
           <tbody>
             {tiers.map(({ label, discount }) => (
-              <tr key={label} className="border-t">
+              <tr key={label} className="border-t border-[#e8e0de]">
                 <th scope="row" className="py-2 text-left font-medium">
                   {label}
                   {discount > 0 && (
@@ -128,7 +137,7 @@ export function WorkshopPricing({
                     key={rate.price}
                     className={cn(
                       "text-center",
-                      rate.active && "text-brand font-bold"
+                      rate.active && "text-brand font-[750]"
                     )}
                   >
                     <span className="inline-grid text-left">
@@ -139,7 +148,8 @@ export function WorkshopPricing({
                           className={cn(
                             amountClass,
                             tier.discount !== discount && "invisible",
-                            rate.unavailable && "line-through"
+                            rate.unavailable &&
+                              "text-muted-foreground line-through"
                           )}
                         >
                           <Price
