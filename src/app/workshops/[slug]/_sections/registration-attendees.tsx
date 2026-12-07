@@ -13,6 +13,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { AttendeeName } from "./attendee-name"
 import { cn } from "@/lib/utils"
 import type { Person } from "./group-booking-people"
 
@@ -84,12 +85,7 @@ export function RegistrationAttendees({ people }: { people: Person[] }) {
             >
               {index === 0 ? (
                 <span className="flex min-w-0 items-baseline gap-1 sm:gap-2">
-                  <span
-                    className="min-w-0 [overflow-wrap:anywhere]"
-                    title={person.name}
-                  >
-                    {person.name}
-                  </span>
+                  <AttendeeName name={person.name} />
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -108,7 +104,7 @@ export function RegistrationAttendees({ people }: { people: Person[] }) {
                   </TooltipProvider>
                 </span>
               ) : (
-                person.name
+                <AttendeeName name={person.name} />
               )}
             </TableCell>
             <TableCell
