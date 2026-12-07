@@ -1,6 +1,10 @@
 import { z } from "zod"
 import type { IntakeConfig } from "./intake"
-import type { PublicWorkshop, PublicWorkshopDetail } from "./public-content"
+import type {
+  PublicSession,
+  PublicWorkshop,
+  PublicWorkshopDetail,
+} from "./public-content"
 import { formatPublicPrice, publicSessionTimestamps } from "./public-content"
 import type { Workshop } from "./workshops"
 import {
@@ -8,6 +12,11 @@ import {
   sessionSchedule,
   workshopPrice,
 } from "./public-workshops"
+
+export type WorkshopPrices = {
+  regular: number
+  earlyBird?: NonNullable<PublicSession["earlyBird"]>
+}
 
 // Keep the existing workshop presentation model at the CMS boundary.
 export function workshopView(
@@ -18,12 +27,7 @@ export function workshopView(
   lastSession?: PublicWorkshop["lastSession"]
 ): Workshop & {
   primerVideoUrl: string | null
-  pricing: {
-    regular: number
-    earlyBird: NonNullable<
-      NonNullable<PublicWorkshop["nextSession"]>["earlyBird"]
-    >
-  } | null
+  pricing: WorkshopPrices | null
 } {
   const session =
     content.sessions.find((item) => item.id === selectedSessionId) ??
@@ -58,12 +62,16 @@ export function workshopView(
       ? formatPublicPrice(completedSession.price)
       : workshopPrice({ ...content, nextSession: session }),
     pricing:
-      session &&
-      !past &&
-      promo &&
-      Date.parse(promo.startsAt) < Date.parse(promo.endsAt) &&
-      promo.centavos < session.price.centavos
-        ? { regular: session.price.centavos, earlyBird: promo }
+      session && !past
+        ? {
+            regular: session.price.centavos,
+            earlyBird:
+              promo &&
+              Date.parse(promo.startsAt) < Date.parse(promo.endsAt) &&
+              promo.centavos < session.price.centavos
+                ? promo
+                : undefined,
+          }
         : null,
     image: content.heroImage?.url ?? "",
     status: past

@@ -46,11 +46,6 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
   ])
   const config = getIntakeConfig()
   const query = await searchParams
-  const groupPreview =
-    !config.enabled &&
-    (process.env.NODE_ENV === "development" ||
-      process.env.GROUP_BOOKING_PREVIEW === "1") &&
-    query?.bookingPreview === "group"
   const workshop = workshopView(
     content,
     "0920 900 7709",
@@ -61,6 +56,18 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
           ?.lastSession
       : undefined
   )
+  const previewMode = process.env.GROUP_BOOKING_PREVIEW
+  const groupPreview =
+    !config.enabled &&
+    workshop.pricing &&
+    (previewMode === "all" ||
+      ((previewMode === "1" || process.env.NODE_ENV === "development") &&
+        query?.bookingPreview === "group"))
+      ? {
+          ...workshop.pricing,
+          seatsLeft: workshop.seatsTotal ? workshop.seatsLeft : undefined,
+        }
+      : undefined
   return (
     <>
       <SiteNavbar />

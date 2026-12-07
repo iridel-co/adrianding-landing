@@ -222,6 +222,7 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.clock.setFixedTime(new Date("2026-12-08T12:00:00+08:00"))
   await page.goto("/workshops/early-bird-example?bookingPreview=group")
   await page
     .locator("#workshop-registration-card")
@@ -316,4 +317,38 @@ test("group starts with individual contact details and then keeps its own draft"
   await expect(name).toHaveValue("Group contact")
   await expect(email).toHaveValue("group@example.test")
   await dialog.getByText("Individual booking", { exact: true }).click()
+})
+
+test("regular workshops use their own fee and seat limit in the group preview", async ({
+  page,
+}) => {
+  await page.goto("/workshops/exceptional-salesmanship?bookingPreview=group")
+  await page
+    .locator("#workshop-registration-card")
+    .getByRole("button", { name: "Reserve your seat" })
+    .click()
+  const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
+  await dialog.getByText("Group booking", { exact: true }).click()
+  await dialog.getByLabel("Full name", { exact: true }).fill("Alex Reyes")
+  await dialog.getByLabel("Email", { exact: true }).fill("alex@example.test")
+  await dialog.getByLabel("Mobile number", { exact: true }).fill("09171234567")
+  const next = async () =>
+    dialog.getByRole("button", { name: "Continue", exact: true }).press("Enter")
+  await next()
+  await expect(
+    dialog.getByRole("button", { name: "Load sample group of 10" })
+  ).toBeDisabled()
+  await dialog
+    .getByRole("button", { name: "Load sample group of five" })
+    .click()
+  await next()
+  await next()
+  await expect(dialog.getByText("Regular rate", { exact: true })).toBeVisible()
+  await expect(
+    dialog.getByText("₱6,500 × 5 people", { exact: true })
+  ).toBeVisible()
+  await expect(dialog.getByText("₱30,875", { exact: true })).toBeVisible()
+  await expect(
+    dialog.getByRole("button", { name: "Simulate Early Bird ending" })
+  ).toHaveCount(0)
 })

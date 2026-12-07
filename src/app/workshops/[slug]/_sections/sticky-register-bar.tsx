@@ -1,5 +1,6 @@
 "use client"
 
+import type { GroupPreviewPricing } from "./workshop-prices"
 import { WorkshopAvailabilityText } from "@/app/_components/workshop-availability-text"
 
 import { useEffect, useState } from "react"
@@ -26,7 +27,7 @@ export function StickyRegisterBar({
   groupPreview,
 }: {
   workshop: Workshop
-  groupPreview?: boolean
+  groupPreview?: GroupPreviewPricing
 }) {
   const [shown, setShown] = useState(false)
 

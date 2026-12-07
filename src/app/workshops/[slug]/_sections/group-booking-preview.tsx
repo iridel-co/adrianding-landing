@@ -1,5 +1,6 @@
 "use client"
 
+import type { GroupPreviewPricing } from "./workshop-prices"
 import { Trash2 } from "lucide-react"
 import { useRef, useState } from "react"
 import { RegistrationReview } from "./registration-review"
@@ -30,6 +31,7 @@ import {
 } from "./group-booking-people"
 
 export function GroupBookingPreview({
+  pricing,
   title,
   schedule,
   venue,
@@ -38,6 +40,7 @@ export function GroupBookingPreview({
   step,
   setStep,
 }: {
+  pricing: GroupPreviewPricing
   title: string
   schedule: string
   venue: string
@@ -54,16 +57,26 @@ export function GroupBookingPreview({
   const [expired, setExpired] = useState(false)
   const [showExpiry, setShowExpiry] = useState(false)
   const count = people.length
-  const discount = count >= 10 ? 0.1 : count >= 5 ? 0.05 : 0
+  const seatsLeft = pricing.seatsLeft ?? Infinity
+  const discount = count >= 10 ? 10 : count >= 5 ? 5 : 0
   const currency = new Intl.NumberFormat("en-PH", {
     style: "currency",
     currency: "PHP",
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   })
-  const rate = expired ? 6500 : 5500
+  const now = Date.now()
+  const offer = pricing.earlyBird
+  const earlyBird =
+    !expired &&
+    offer &&
+    now >= Date.parse(offer.startsAt) &&
+    now < Date.parse(offer.endsAt)
+  const rate = earlyBird ? offer.centavos : pricing.regular
   const subtotal = rate * count
-  const total = currency.format(subtotal * (1 - discount))
+  const total = currency.format(
+    Math.round((subtotal * (100 - discount)) / 100) / 100
+  )
   const update = (index: number, person: Person) =>
     setPeople((current) =>
       current.map((entry, position) => (position === index ? person : entry))
@@ -93,12 +106,14 @@ export function GroupBookingPreview({
           <p className="text-sm">
             {count} {count === 1 ? "person" : "people"}, including the point
             person
+            {count === seatsLeft && " · All available seats selected"}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
               size="sm"
               variant="outline"
+              disabled={count >= seatsLeft}
               onClick={() => {
                 setPeople([...people, blank])
                 setOpen(String(count - 1))
@@ -109,6 +124,7 @@ export function GroupBookingPreview({
             {[5, 10].map((size) => (
               <Button
                 key={size}
+                disabled={size > seatsLeft}
                 type="button"
                 size="sm"
                 variant="outline"
@@ -190,41 +206,42 @@ export function GroupBookingPreview({
         >
           <dl className="border-border/60 bg-muted/30 space-y-3 rounded-xl border p-4">
             <div className="flex flex-wrap justify-between gap-2 text-sm">
-              <dt>{expired ? "Regular rate" : "Early Bird rate"}</dt>
+              <dt>{earlyBird ? "Early Bird rate" : "Regular rate"}</dt>
               <dd className="tabular-nums">
-                {currency.format(rate)} × {count} people
+                {currency.format(rate / 100)} × {count} people
               </dd>
             </div>
             <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t pt-3 font-semibold">
               <dt className="flex flex-wrap items-center gap-2">
-                Booking total
+                <span>Booking total</span>
                 {discount > 0 && (
                   <span className="bg-brand/10 text-brand rounded-full px-2 py-0.5 text-xs">
-                    {discount * 100}% off
+                    {discount}% off
                   </span>
                 )}
               </dt>
               <dd className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
                 {discount > 0 && (
                   <s className="text-muted-foreground text-sm font-normal">
-                    {currency.format(subtotal)}
+                    {currency.format(subtotal / 100)}
                   </s>
                 )}
                 <span className="text-brand">{total}</span>
               </dd>
             </div>
           </dl>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={expired}
-            onClick={() => {
-              setExpired(true)
-              setShowExpiry(true)
-            }}
-          >
-            Simulate Early Bird ending
-          </Button>
+          {earlyBird && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setExpired(true)
+                setShowExpiry(true)
+              }}
+            >
+              Simulate Early Bird ending
+            </Button>
+          )}
         </RegistrationScrollPane>
       )}
       {step > 0 && !confirmed && (
@@ -237,7 +254,7 @@ export function GroupBookingPreview({
           <RegistrationFooter
             phone={phone}
             final={step === 3}
-            disabled={step === 1 && count < 2}
+            disabled={step === 1 && (count < 2 || count > seatsLeft)}
             onBack={() => setStep(step - 1)}
             onAction={() => {
               if (step === 1) continueToReview()

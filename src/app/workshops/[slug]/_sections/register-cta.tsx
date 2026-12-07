@@ -1,3 +1,4 @@
+import type { GroupPreviewPricing } from "./workshop-prices"
 import { workshopVenue } from "@/lib/public-workshops"
 import { WorkshopAvailabilityText } from "@/app/_components/workshop-availability-text"
 import { CtaBanner } from "@/components/common/cta-banner"
@@ -11,7 +12,7 @@ export function RegisterCta({
   groupPreview,
 }: {
   workshop: Workshop
-  groupPreview?: boolean
+  groupPreview?: GroupPreviewPricing
 }) {
   const availability = getWorkshopAvailability(workshop)
   return (

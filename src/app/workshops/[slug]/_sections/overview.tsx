@@ -1,3 +1,4 @@
+import type { GroupPreviewPricing } from "./workshop-prices"
 import { workshopVenue } from "@/lib/public-workshops"
 import { WorkshopAvailabilityText } from "@/app/_components/workshop-availability-text"
 import { CalendarDays, Check, MapPin, Tag } from "lucide-react"
@@ -23,7 +24,7 @@ export function WorkshopOverview({
   groupPreview,
 }: {
   workshop: ReturnType<typeof workshopView>
-  groupPreview?: boolean
+  groupPreview?: GroupPreviewPricing
 }) {
   const availability = getWorkshopAvailability(workshop)
 
@@ -60,13 +61,18 @@ export function WorkshopOverview({
               label="Where"
               value={workshopVenue(workshop.venue, workshop.city)}
             />
-            {!workshop.pricing &&
+            {!workshop.pricing?.earlyBird &&
               (workshop.status !== "past" ||
                 workshop.price !== "Contact us for pricing") && (
                 <Meta icon={Tag} label="Investment" value={workshop.price} />
               )}
           </dl>
-          {workshop.pricing && <WorkshopPricing {...workshop.pricing} />}
+          {workshop.pricing?.earlyBird && (
+            <WorkshopPricing
+              regular={workshop.pricing.regular}
+              earlyBird={workshop.pricing.earlyBird}
+            />
+          )}
         </div>
 
         {workshop.status === "open" && (

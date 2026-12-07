@@ -1,5 +1,6 @@
 "use client"
 
+import type { GroupPreviewPricing } from "./workshop-prices"
 import { workshopVenue } from "@/lib/public-workshops"
 
 import {
@@ -21,7 +22,7 @@ type Props = {
   variant?: ButtonProps["variant"]
   className?: string
   tabIndex?: number
-  groupPreview?: boolean
+  groupPreview?: GroupPreviewPricing
 }
 
 /**
@@ -34,7 +35,7 @@ export function RegistrationDialog({
   variant = "brand",
   className,
   tabIndex,
-  groupPreview = false,
+  groupPreview,
 }: Props) {
   const availability = getWorkshopAvailability(workshop)
   return (

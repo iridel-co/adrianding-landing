@@ -1,5 +1,6 @@
 "use client"
 
+import type { GroupPreviewPricing } from "./workshop-prices"
 import { focusInvalidStep } from "@/app/_lib/focus-invalid-step"
 import { FormSelect } from "@/app/_components/form-select"
 import { FormErrorToast } from "@/app/_components/form-error-toast"
@@ -36,7 +37,7 @@ import { RegistrationFooter } from "./registration-footer"
 import { useRegistrationStepMotion } from "./use-registration-step-motion"
 import { Input } from "@/components/ui/input"
 import type { WorkshopAvailability } from "@/lib/workshop-availability"
-import { cn } from "@/lib/utils"
+import { RegistrationProgress } from "./registration-progress"
 
 /** Progressive registration hands details to the dedicated confirmation route. */
 
@@ -50,7 +51,7 @@ type Props = {
   venue: string
   phone?: string
   availability: WorkshopAvailability
-  groupPreview?: boolean
+  groupPreview?: GroupPreviewPricing
 }
 
 export function RegistrationForm({
@@ -112,10 +113,13 @@ export function RegistrationForm({
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     mode: "onTouched",
-    defaultValues: registrationDefaults(draftKey, groupPreview),
+    defaultValues: registrationDefaults(draftKey, Boolean(groupPreview)),
   })
 
-  const draft = useRegistrationDraft(draftKey, groupPreview, { watch, reset })
+  const draft = useRegistrationDraft(draftKey, Boolean(groupPreview), {
+    watch,
+    reset,
+  })
 
   useEffect(() => {
     if (previousStep.current === step) return
@@ -212,28 +216,11 @@ export function RegistrationForm({
         void handleSubmit(onSubmit, onInvalid)(event)
       }}
     >
-      {/* Progress */}
-      <div className="flex items-center gap-2">
-        {stepTitles.map((title, i) => (
-          <div
-            key={title}
-            className={cn(
-              "h-1 flex-1 rounded-full transition-colors",
-              i <= step ? "bg-brand" : "bg-border"
-            )}
-          />
-        ))}
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-muted-foreground text-xs tracking-[0.1em] uppercase outline-none"
-        >
-          Step {step + 1} of {stepTitles.length} · {stepTitles[step]}
-        </h2>
-      </div>
-
+      <RegistrationProgress
+        titles={stepTitles}
+        step={step}
+        headingRef={headingRef}
+      />
       {step < 2 && (
         <p className="text-muted-foreground mt-2 text-xs">
           Fields are required unless marked optional.
@@ -246,6 +233,7 @@ export function RegistrationForm({
           className={showingGroup ? "mt-4 flex min-h-0 flex-col" : undefined}
         >
           <GroupBookingPreview
+            pricing={groupPreview}
             title={workshopTitle}
             schedule={schedule}
             venue={venue}
