@@ -262,7 +262,7 @@ export function RegistrationForm({
       <div
         hidden={showingGroup}
         data-slot="registration-content"
-        className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto"
+        className="no-scrollbar min-h-0 min-w-0 overflow-x-hidden overflow-y-auto"
       >
         <fieldset
           disabled={locked || submitting}

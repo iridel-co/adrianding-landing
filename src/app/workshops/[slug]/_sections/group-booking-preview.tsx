@@ -1,5 +1,6 @@
 "use client"
 
+import { Trash2 } from "lucide-react"
 import { useState } from "react"
 import { RegistrationReview } from "./registration-review"
 import { RegistrationAttendees } from "./registration-attendees"
@@ -67,51 +68,11 @@ export function GroupBookingPreview({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {step === 1 && (
-        <div
-          className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1"
-          data-slot="group-booking-content"
-        >
+        <div className="mb-3 shrink-0 space-y-2">
           <p className="text-sm">
             {count} {count === 1 ? "person" : "people"}, including the point
             person
           </p>
-          <Accordion
-            type="single"
-            collapsible
-            value={open}
-            onValueChange={setOpen}
-            className="w-full"
-          >
-            {people.slice(1).map((person, index) => (
-              <AccordionItem
-                key={index}
-                value={String(index)}
-                className="border-border/70"
-              >
-                <AccordionTrigger className="py-3 text-[1.0625rem]">
-                  {person.name || `Attendee ${index + 2}`}
-                </AccordionTrigger>
-                <AccordionContent className="space-y-3">
-                  <RegistrationContact
-                    person={person}
-                    update={(entry) => update(index + 1, entry)}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      setPeople(
-                        people.filter((_, position) => position !== index + 1)
-                      )
-                      setOpen("")
-                    }}
-                  >
-                    Remove attendee
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -136,9 +97,54 @@ export function GroupBookingPreview({
           </div>
         </div>
       )}
+      {step === 1 && (
+        <div
+          className="no-scrollbar min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1"
+          data-slot="group-booking-content"
+        >
+          <Accordion
+            type="single"
+            collapsible
+            value={open}
+            onValueChange={setOpen}
+            className="w-full"
+          >
+            {people.slice(1).map((person, index) => (
+              <AccordionItem
+                key={index}
+                value={String(index)}
+                className="border-border/70"
+              >
+                <AccordionTrigger className="py-3 text-[1.0625rem]">
+                  {person.name || `Attendee ${index + 2}`}
+                </AccordionTrigger>
+                <AccordionContent className="space-y-3">
+                  <RegistrationContact
+                    person={person}
+                    update={(entry) => update(index + 1, entry)}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setPeople(
+                        people.filter((_, position) => position !== index + 1)
+                      )
+                      setOpen("")
+                    }}
+                  >
+                    <Trash2 aria-hidden />
+                    Remove attendee
+                  </Button>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      )}
       {step === 2 && !confirmed && (
         <div
-          className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1"
+          className="no-scrollbar min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto pb-1"
           data-slot="group-booking-content"
         >
           <h3 className="text-lg font-semibold">Review your booking</h3>

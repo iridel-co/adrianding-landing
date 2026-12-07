@@ -65,7 +65,8 @@ export function RegistrationDialog({
             Reserve your seat
           </DialogTitle>
           <DialogDescription className="text-base">
-            {workshop.intake?.enabled && workshop.workshopSessionId
+            {groupPreview ||
+            (workshop.intake?.enabled && workshop.workshopSessionId)
               ? "Complete your details to submit your registration."
               : "Preview the registration form. Online registration is currently unavailable."}
           </DialogDescription>
