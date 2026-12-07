@@ -278,7 +278,9 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   ).toBeVisible()
 })
 
-test("booking types keep separate contact drafts", async ({ page }) => {
+test("group starts with individual contact details and then keeps its own draft", async ({
+  page,
+}) => {
   await page.goto("/workshops/early-bird-example?bookingPreview=group")
   await page
     .locator("#workshop-registration-card")
@@ -286,13 +288,21 @@ test("booking types keep separate contact drafts", async ({ page }) => {
     .click()
   const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
   const name = dialog.getByLabel("Full name", { exact: true })
+  const email = dialog.getByLabel("Email", { exact: true })
+  const phone = dialog.getByLabel("Mobile number", { exact: true })
   await name.fill("Solo registrant")
+  await email.fill("solo@example.test")
+  await phone.fill("09171234567")
   await dialog.getByText("Group booking", { exact: true }).click()
-  await expect(name).toHaveValue("")
+  await expect(name).toHaveValue("Solo registrant")
+  await expect(email).toHaveValue("solo@example.test")
+  await expect(phone).toHaveValue("09171234567")
   await name.fill("Group contact")
+  await email.fill("group@example.test")
   await dialog.getByText("Individual booking", { exact: true }).click()
   await expect(name).toHaveValue("Solo registrant")
   await dialog.getByText("Group booking", { exact: true }).click()
   await expect(name).toHaveValue("Group contact")
+  await expect(email).toHaveValue("group@example.test")
   await dialog.getByText("Individual booking", { exact: true }).click()
 })

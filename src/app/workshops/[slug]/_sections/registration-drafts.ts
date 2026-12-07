@@ -33,10 +33,21 @@ export function useRegistrationDraft(
   return {
     clear: () => drafts.delete(active.current),
     switchType: (group: boolean) => {
+      const previous = drafts.get(active.current)
       active.current = `preview:${key}:${group ? "group" : "individual"}`
+      const saved = drafts.get(active.current)
+      const groupHasContact = saved?.fullName || saved?.email || saved?.phone
+      const contact =
+        group && !groupHasContact
+          ? {
+              fullName: previous?.fullName ?? "",
+              email: previous?.email ?? "",
+              phone: previous?.phone ?? "",
+            }
+          : saved
       reset({
         ...emptyContact,
-        ...drafts.get(active.current),
+        ...contact,
         consent: undefined,
       })
     },
