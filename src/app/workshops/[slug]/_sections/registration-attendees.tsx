@@ -8,6 +8,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import type { Person } from "./group-booking-people"
 
 export function RegistrationAttendees({ people }: { people: Person[] }) {
@@ -46,9 +52,22 @@ export function RegistrationAttendees({ people }: { people: Person[] }) {
                     aria-hidden
                     className="text-brand mt-0.5 size-3.5 shrink-0"
                   />
-                  <span className="min-w-0">
-                    {person.name}
-                    <span className="sr-only"> (Point person)</span>
+                  <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span>{person.name}</span>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger
+                          type="button"
+                          className="bg-brand/10 text-brand focus-visible:ring-ring rounded-full px-2 py-0.5 text-left text-xs font-semibold focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                          Point person
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="z-[110] max-w-56">
+                          The point person receives the booking confirmation and
+                          payment instructions by email.
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   </span>
                 </span>
               ) : (
