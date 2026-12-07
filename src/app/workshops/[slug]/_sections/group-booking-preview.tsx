@@ -81,6 +81,7 @@ export function GroupBookingPreview({
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
+              size="sm"
               variant="outline"
               onClick={() => {
                 setPeople([...people, blank])
@@ -89,16 +90,20 @@ export function GroupBookingPreview({
             >
               Add another person
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setPeople([people[0], ...examples.slice(1)])
-                setOpen("")
-              }}
-            >
-              Load sample group of five
-            </Button>
+            {[5, 10].map((size) => (
+              <Button
+                key={size}
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setPeople([people[0], ...examples.slice(1, size)])
+                  setOpen("")
+                }}
+              >
+                Load sample group of {size === 5 ? "five" : size}
+              </Button>
+            ))}
           </div>
         </div>
       )}
@@ -207,6 +212,12 @@ export function GroupBookingPreview({
       )}
       {step > 0 && !confirmed && (
         <div className="shrink-0">
+          {step === 1 && !complete && (
+            <p role="status" className="text-muted-foreground mt-2 text-xs">
+              Enter a valid name, email, and mobile number for each attendee to
+              continue.
+            </p>
+          )}
           <RegistrationFooter
             phone={phone}
             final={step === 3}

@@ -5,6 +5,11 @@ export const examples = [
   "Jo Santos",
   "Kai Ramos",
   "Sam Lim",
+  "Bea Flores",
+  "Jules Tan",
+  "Pat Garcia",
+  "Robin Sy",
+  "Dani Villanueva",
 ].map((name, index) => ({
   name,
   email: `attendee${index + 1}@example.test`,
