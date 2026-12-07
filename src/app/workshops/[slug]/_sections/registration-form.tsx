@@ -119,7 +119,8 @@ export function RegistrationForm({
     previousStep.current = step
     headingRef.current?.focus({ preventScroll: true })
     headingRef.current
-      ?.closest("[role=dialog]")
+      ?.closest("form")
+      ?.querySelector('[data-slot="registration-content"]:not([hidden])')
       ?.scrollTo({ top: 0, behavior: "instant" })
   }, [step])
 
@@ -258,7 +259,11 @@ export function RegistrationForm({
           />
         </div>
       )}
-      <div hidden={showingGroup} className="min-h-0 overflow-y-auto">
+      <div
+        hidden={showingGroup}
+        data-slot="registration-content"
+        className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto"
+      >
         <fieldset
           disabled={locked || submitting}
           className="m-0 min-w-0 border-0 p-0"
@@ -365,6 +370,8 @@ export function RegistrationForm({
             date.
           </p>
         )}
+      </div>
+      {!showingGroup && (
         <RegistrationFooter
           phone={phone}
           onBack={step > 0 ? back : undefined}
@@ -378,7 +385,7 @@ export function RegistrationForm({
               : pending || submitting || locked
           }
         />
-      </div>
+      )}
     </form>
   )
 }
