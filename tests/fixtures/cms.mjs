@@ -149,6 +149,12 @@ export function cmsReply(url) {
           sessions: [
             {
               ...session,
+              date: "2027-01-23",
+              endDate: "2027-01-23",
+              venueName: "Training venue to be confirmed",
+              city: "Cebu City",
+              registrationCutoffAt: "2027-01-22T18:00:00+08:00",
+              seatsLeft: 18,
               earlyBird: {
                 centavos: 550000,
                 startsAt: "2026-12-01T00:00:00+08:00",
