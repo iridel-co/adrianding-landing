@@ -265,7 +265,7 @@ export function RegistrationForm({
       )}
       <div hidden={group && step > 0}>
         {step < 2 && (
-          <p className="text-muted-foreground mt-4 text-xs">
+          <p className="text-muted-foreground mt-2 text-xs">
             Fields are required unless marked optional.
           </p>
         )}
