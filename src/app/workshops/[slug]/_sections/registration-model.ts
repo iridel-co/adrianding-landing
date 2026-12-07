@@ -22,3 +22,10 @@ export const STEPS: { title: string; fields: (keyof FormValues)[] }[] = [
   { title: "About you", fields: ["occupation", "salaryRange", "city"] },
   { title: "Confirm", fields: ["consent"] },
 ]
+
+export const GROUP_STEP_TITLES = [
+  STEPS[0].title,
+  "People in your group",
+  "Review your booking",
+  "Review price",
+] as const

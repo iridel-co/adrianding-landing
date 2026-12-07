@@ -48,11 +48,15 @@ export function GroupBookingPreview({
   const [showExpiry, setShowExpiry] = useState(false)
   const count = people.length
   const discount = count >= 10 ? 0.1 : count >= 5 ? 0.05 : 0
-  const total = new Intl.NumberFormat("en-PH", {
+  const currency = new Intl.NumberFormat("en-PH", {
     style: "currency",
     currency: "PHP",
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
-  }).format((expired ? 6500 : 5500) * count * (1 - discount))
+  })
+  const rate = expired ? 6500 : 5500
+  const subtotal = rate * count
+  const total = currency.format(subtotal * (1 - discount))
   const update = (index: number, person: Person) =>
     setPeople((current) =>
       current.map((entry, position) => (position === index ? person : entry))
@@ -155,6 +159,31 @@ export function GroupBookingPreview({
             venue={venue}
           />
           <RegistrationAttendees people={[contact, ...people.slice(1)]} />
+        </RegistrationScrollPane>
+      )}
+      {step === 3 && !confirmed && (
+        <RegistrationScrollPane
+          className="space-y-4 pb-1"
+          data-slot="group-booking-content"
+        >
+          <dl className="border-border/60 bg-muted/30 space-y-3 rounded-xl border p-4">
+            <div className="flex flex-wrap justify-between gap-2 text-sm">
+              <dt>
+                {expired ? "Regular rate" : "Early Bird rate"} · {count} seats
+              </dt>
+              <dd>{currency.format(rate)} per person</dd>
+            </div>
+            {discount > 0 && (
+              <div className="flex flex-wrap justify-between gap-2 text-sm">
+                <dt>Group discount ({discount * 100}%)</dt>
+                <dd>−{currency.format(subtotal * discount)}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-2 border-t pt-3 font-semibold">
+              <dt>Booking total</dt>
+              <dd className="text-brand">{total}</dd>
+            </div>
+          </dl>
           <Button
             type="button"
             variant="outline"
@@ -172,17 +201,17 @@ export function GroupBookingPreview({
         <div className="shrink-0">
           <RegistrationFooter
             phone={phone}
-            final={step === 2}
+            final={step === 3}
             disabled={step === 1 && (count < 2 || !complete)}
             onBack={() => setStep(step - 1)}
             onAction={() => {
-              if (step === 1) setStep(2)
+              if (step < 3) setStep(step + 1)
               else setConfirmed(true)
             }}
           />
         </div>
       )}
-      {step === 2 && confirmed && (
+      {step === 3 && confirmed && (
         <p role="status">
           Sample booking confirmed for {count} people. No registration was sent.
         </p>

@@ -19,6 +19,7 @@ import { RegistrationReview } from "./registration-review"
 import { Controller, useForm, type FieldErrors } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
+  GROUP_STEP_TITLES,
   SALARY_RANGES,
   schema,
   STEPS,
@@ -81,6 +82,7 @@ export function RegistrationForm({
   const { submitting, locked } = attempt
   const [token, setToken] = useState<string | null>(null)
   const [resetKey, setResetKey] = useState(0)
+  const stepTitles = group ? GROUP_STEP_TITLES : STEPS.map(({ title }) => title)
 
   const {
     step: navigationStep,
@@ -88,7 +90,7 @@ export function RegistrationForm({
     next: advance,
     back,
     goTo,
-  } = useStepNavigation(STEPS.length, submitting)
+  } = useStepNavigation(stepTitles.length, submitting)
   const step = locked && attempt.answers ? STEPS.length - 1 : navigationStep
   const showingGroup = group && step > 0
   const paneRef = useRef<HTMLDivElement>(null)
@@ -192,7 +194,6 @@ export function RegistrationForm({
       if (!completed) setResetKey((value) => value + 1)
     }
   }
-  const current = STEPS[step]
 
   return (
     <form
@@ -213,9 +214,9 @@ export function RegistrationForm({
     >
       {/* Progress */}
       <div className="flex items-center gap-2">
-        {STEPS.map((s, i) => (
+        {stepTitles.map((title, i) => (
           <div
-            key={s.title}
+            key={title}
             className={cn(
               "h-1 flex-1 rounded-full transition-colors",
               i <= step ? "bg-brand" : "bg-border"
@@ -229,8 +230,7 @@ export function RegistrationForm({
           tabIndex={-1}
           className="text-muted-foreground text-xs tracking-[0.1em] uppercase outline-none"
         >
-          Step {step + 1} of {STEPS.length} ·{" "}
-          {group && step === 1 ? "People in your group" : current.title}
+          Step {step + 1} of {stepTitles.length} · {stepTitles[step]}
         </h2>
       </div>
 

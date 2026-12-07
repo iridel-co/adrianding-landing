@@ -267,6 +267,12 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   await expect(
     dialog.getByText("Venue", { exact: true }).filter({ visible: true })
   ).toBeVisible()
+  await dialog.getByRole("button", { name: "Continue", exact: true }).click()
+  await expect(
+    dialog.getByRole("heading", { name: /Step 4 of 4/ })
+  ).toBeVisible()
+  await expect(dialog.getByText("Booking total", { exact: true })).toBeVisible()
+  await expect(dialog.getByText("₱26,125", { exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Simulate Early Bird ending" }).click()
   await expect(
     page.getByRole("dialog", { name: "Early Bird has ended" })
