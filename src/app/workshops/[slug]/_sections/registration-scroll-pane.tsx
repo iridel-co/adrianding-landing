@@ -22,7 +22,7 @@ export function RegistrationScrollPane({
       {...props}
       data-scrolling={scrolling || undefined}
       className={cn(
-        "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto [scrollbar-color:transparent_transparent] [scrollbar-width:thin] focus-within:[scrollbar-color:var(--muted-foreground)_transparent] data-[scrolling=true]:[scrollbar-color:var(--muted-foreground)_transparent]",
+        "-mx-3 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-3 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] focus-within:[scrollbar-color:var(--muted-foreground)_transparent] data-[scrolling=true]:[scrollbar-color:var(--muted-foreground)_transparent]",
         className
       )}
       onScroll={(event) => {
