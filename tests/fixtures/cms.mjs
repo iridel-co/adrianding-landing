@@ -127,17 +127,44 @@ const profile = {
   corporatePrimer: { videoUrl: null, blurb: "CMS primer" },
 }
 
-export function cmsReply(url) {
+export function cmsReply(url, localPreview = false) {
+  const sampleSession = {
+    ...session,
+    date: "2027-01-30",
+    endDate: "2027-01-30",
+    seatsLeft: 12,
+    price: { ...price, centavos: 720000, note: "" },
+  }
+  const catalogue = localPreview
+    ? [
+        { ...workshops[0], nextSession: sampleSession },
+        {
+          ...workshops[1],
+          nextSession: {
+            ...sampleSession,
+            id: "12345678-abcd-4000-8000-123456789abf",
+            price: { ...sampleSession.price, centavos: 780000 },
+            earlyBird: {
+              centavos: 640000,
+              startsAt: "2026-12-01T00:00:00+08:00",
+              endsAt: "2026-12-16T00:00:00+08:00",
+            },
+          },
+        },
+        ...workshops.slice(2),
+      ]
+    : workshops
   const path = url.pathname.replace(/^\/api\/public\//, "")
   const missing = {
     status: 404,
     body: { error: { code: "not_found", message: "Not found" } },
   }
   if (path.startsWith("workshops/")) {
-    const item = workshops.find(
+    const item = catalogue.find(
       (workshop) => workshop.slug === decodeURIComponent(path.slice(10))
     )
-    if (!item && path === "workshops/early-bird-example") {
+    const expiredExample = path === "workshops/regular-rate-example"
+    if (!item && (path === "workshops/early-bird-example" || expiredExample)) {
       const source = cmsReply(
         new URL("/api/public/workshops/exceptional-salesmanship", url)
       )
@@ -145,7 +172,7 @@ export function cmsReply(url) {
         status: 200,
         body: {
           ...source.body,
-          slug: "early-bird-example",
+          slug: expiredExample ? "regular-rate-example" : "early-bird-example",
           sessions: [
             {
               ...session,
@@ -158,7 +185,9 @@ export function cmsReply(url) {
               earlyBird: {
                 centavos: 550000,
                 startsAt: "2026-12-01T00:00:00+08:00",
-                endsAt: "2026-12-16T00:00:00+08:00",
+                endsAt: expiredExample
+                  ? "2026-12-05T00:00:00+08:00"
+                  : "2026-12-16T00:00:00+08:00",
               },
             },
           ],
@@ -191,7 +220,7 @@ export function cmsReply(url) {
         whatToExpect: nextSession ? ["CMS expectation"] : [],
         sessions: nextSession
           ? [
-              session,
+              nextSession,
               {
                 ...session,
                 id: "12345678-abcd-4000-8000-123456789abd",
@@ -213,7 +242,7 @@ export function cmsReply(url) {
   }
   const data = {
     profile,
-    workshops,
+    workshops: catalogue,
     programs,
     industries,
     clients,

@@ -1,5 +1,15 @@
 # Website Design and Core Pages Delivery Plan
 
+### Workshop catalogue booking preview
+
+The local fixture launcher enables group booking from every registerable
+workshop detail without a query parameter. The preview uses the selected
+session’s fees, offer window and available seats. The regular-rate and
+expired-offer fixtures exercise the same booking flow. Portal main currently
+accepts a single registrant through its strict workshop registration schema.
+Live group booking depends on Portal support for attendees, inventory and an
+authoritative quote.
+
 ### Group booking review and drafts
 
 The Step 3 preview puts the point person and attendees in one contact table

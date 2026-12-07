@@ -4,12 +4,16 @@ import { once } from "node:events"
 import { cmsReply } from "../../tests/fixtures/cms.mjs"
 
 // Build and serve against the same API fixture; the normal app uses .env.local.
+const localPreview = process.argv[2] === "--booking-preview"
 const fixture = createServer((request, response) => {
   if (request.method !== "GET") {
     response.writeHead(405).end()
     return
   }
-  const { status, body } = cmsReply(new URL(request.url, "http://localhost"))
+  const { status, body } = cmsReply(
+    new URL(request.url, "http://localhost"),
+    localPreview
+  )
   response.writeHead(status, { "Content-Type": "application/json" })
   response.end(JSON.stringify(body))
 })
@@ -38,17 +42,12 @@ async function run(file, args, runEnv = env) {
 try {
   const args = process.argv.slice(2)
   if (args[0] === "--booking-preview") {
-    await run("node_modules/next/dist/bin/next", ["build"])
-    console.log(
-      "Booking preview: http://127.0.0.1:3102/workshops/early-bird-example?bookingPreview=group"
+    console.log("Booking preview: http://127.0.0.1:3102/workshops")
+    await run(
+      "node_modules/next/dist/bin/next",
+      ["dev", "--webpack", "--hostname", "127.0.0.1", "--port", "3102"],
+      { ...env, GROUP_BOOKING_PREVIEW: "all" }
     )
-    await run("node_modules/next/dist/bin/next", [
-      "start",
-      "--hostname",
-      "127.0.0.1",
-      "--port",
-      "3102",
-    ])
     process.exitCode = 0
   } else {
     const enabledOnly = args.some((arg) => arg.includes("intake-enabled.spec"))
