@@ -15,7 +15,7 @@ export function RegistrationReview({
   schedule,
   venue,
 }: {
-  values: <K extends keyof FormValues>(key: K) => FormValues[K]
+  values?: <K extends keyof FormValues>(key: K) => FormValues[K]
   workshopTitle: string
   schedule: string
   venue: string
@@ -31,9 +31,21 @@ export function RegistrationReview({
         },
         { label: "Schedule", value: schedule, icon: CalendarDays },
         { label: "Venue", value: venue, icon: MapPin },
-        { label: "Name", value: values("fullName") || "—", icon: UserRound },
-        { label: "Email", value: values("email") || "—", icon: Mail },
-        { label: "Mobile number", value: values("phone") || "—", icon: Phone },
+        ...(values
+          ? [
+              {
+                label: "Name",
+                value: values("fullName") || "—",
+                icon: UserRound,
+              },
+              { label: "Email", value: values("email") || "—", icon: Mail },
+              {
+                label: "Mobile number",
+                value: values("phone") || "—",
+                icon: Phone,
+              },
+            ]
+          : []),
       ]}
     />
   )

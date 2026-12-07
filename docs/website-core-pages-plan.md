@@ -1,5 +1,12 @@
 # Website Design and Core Pages Delivery Plan
 
+### Group booking review and drafts
+
+The Step 3 preview puts the point person and attendees in one contact table
+and reuses the workshop, schedule and venue review. Individual and group
+contact drafts are independent. Seven Chromium checks passed, including
+attendee details, offer expiry and switching between booking types.
+
 ### Shared registration controls
 
 The local group preview uses the same contact fields and footer as individual

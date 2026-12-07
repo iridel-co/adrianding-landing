@@ -11,16 +11,12 @@ import { Turnstile } from "@/app/_components/turnstile"
 import { saveReceipt } from "@/app/_lib/handoff"
 import { registrationAcceptedSchema } from "@/lib/registration"
 import type { IntakeConfig } from "@/lib/intake"
+import { RegistrationConsent } from "./registration-consent"
 import { RegistrationContact } from "./registration-contact"
 import { BookingType } from "./booking-type"
 import { GroupBookingPreview } from "./group-booking-preview"
 import { RegistrationReview } from "./registration-review"
-import {
-  Controller,
-  useForm,
-  type DefaultValues,
-  type FieldErrors,
-} from "react-hook-form"
+import { Controller, useForm, type FieldErrors } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   SALARY_RANGES,
@@ -30,6 +26,10 @@ import {
 } from "./registration-model"
 import { FormField as Field } from "@/app/_components/form-field"
 import { useStepNavigation } from "@/app/_lib/use-step-navigation"
+import {
+  registrationDefaults,
+  useRegistrationDraft,
+} from "./registration-drafts"
 import { RegistrationFooter } from "./registration-footer"
 import { gsap, useGSAP } from "@/app/_lib/gsap"
 import { Input } from "@/components/ui/input"
@@ -37,15 +37,6 @@ import type { WorkshopAvailability } from "@/lib/workshop-availability"
 import { cn } from "@/lib/utils"
 
 /** Progressive registration hands details to the dedicated confirmation route. */
-
-/*
-  What the visitor has typed so far, per workshop session, kept in memory only.
-  The popup unmounts the form whenever it closes (X, Escape or a tap outside)
-  and the page has several Register buttons, so without this every close wiped
-  the answers. Consent is left out so it is always given fresh. Cleared after a
-  successful registration; gone on reload.
-*/
-const drafts = new Map<string, DefaultValues<FormValues>>()
 
 type Props = {
   slug: string
@@ -117,15 +108,10 @@ export function RegistrationForm({
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     mode: "onTouched",
-    defaultValues: drafts.get(draftKey),
+    defaultValues: registrationDefaults(draftKey, groupPreview),
   })
 
-  useEffect(() => {
-    const { unsubscribe } = watch((values) =>
-      drafts.set(draftKey, { ...values, consent: undefined })
-    )
-    return unsubscribe
-  }, [watch, draftKey])
+  const draft = useRegistrationDraft(draftKey, groupPreview, { watch, reset })
 
   useEffect(() => {
     if (previousStep.current === step) return
@@ -169,6 +155,12 @@ export function RegistrationForm({
       trigger(STEPS[captured].fields, { shouldFocus: true })
     )
 
+  const changeBookingType = (nextGroup: boolean) => {
+    if (nextGroup === group) return
+    draft.switchType(nextGroup)
+    setGroup(nextGroup)
+  }
+
   const onInvalid = (fieldErrors: FieldErrors<FormValues>) =>
     focusInvalidStep(fieldErrors, STEPS, goTo, setFocus)
 
@@ -191,7 +183,7 @@ export function RegistrationForm({
       const accepted = registrationAcceptedSchema.safeParse(result)
       if (!accepted.success) return
       completed = true
-      drafts.delete(draftKey)
+      draft.clear()
       saveReceipt({
         kind: "workshop",
         accepted: true,
@@ -254,12 +246,14 @@ export function RegistrationForm({
         </h2>
       </div>
 
-      {group && (
-        <div hidden={step === 0} className="mt-6">
+      {groupPreview && (
+        <div hidden={!group || step === 0} className="mt-6">
           <GroupBookingPreview
             title={workshopTitle}
+            schedule={schedule}
+            venue={venue}
             phone={phone}
-            step={step}
+            step={group ? step : 0}
             setStep={goTo}
             contact={{
               name: getValues("fullName"),
@@ -283,7 +277,7 @@ export function RegistrationForm({
             {step === 0 && (
               <>
                 {groupPreview && (
-                  <BookingType group={group} onChange={setGroup} />
+                  <BookingType group={group} onChange={changeBookingType} />
                 )}
                 <RegistrationContact register={register} errors={errors} />
               </>
@@ -351,31 +345,11 @@ export function RegistrationForm({
                   schedule={schedule}
                   venue={venue}
                 />
-                <label className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    id={consentId}
-                    aria-invalid={Boolean(errors.consent)}
-                    aria-describedby={
-                      errors.consent ? `${consentId}-error` : undefined
-                    }
-                    className="accent-brand mt-1 size-4 shrink-0"
-                    {...register("consent")}
-                  />
-                  <span className="text-muted-foreground text-sm leading-relaxed">
-                    I agree to Maximum Impact PH collecting and processing the
-                    information above to manage my workshop registration, in
-                    line with the Philippine Data Privacy Act.
-                  </span>
-                </label>
-                {/* Reserve error space so checkbox blur cannot move Back during a click. */}
-                <p
-                  id={`${consentId}-error`}
-                  aria-live="polite"
-                  className="text-destructive -mt-3 min-h-5 text-sm"
-                >
-                  {errors.consent?.message}
-                </p>
+                <RegistrationConsent
+                  consentId={consentId}
+                  error={errors.consent?.message}
+                  registration={register("consent")}
+                />
               </>
             )}
           </div>

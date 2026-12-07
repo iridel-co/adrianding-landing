@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { Mail, Phone, UserRound } from "lucide-react"
+import { RegistrationReview } from "./registration-review"
+import { RegistrationAttendees } from "./registration-attendees"
 import { RegistrationFooter } from "./registration-footer"
 import { RegistrationContact } from "./registration-contact"
-import { ReviewDetails } from "@/app/_components/review-details"
 import {
   Accordion,
   AccordionContent,
@@ -24,12 +24,16 @@ import { blank, examples, type Person } from "./group-booking-people"
 
 export function GroupBookingPreview({
   title,
+  schedule,
+  venue,
   phone,
   contact,
   step,
   setStep,
 }: {
   title: string
+  schedule: string
+  venue: string
   phone?: string
   contact: Person
   step: number
@@ -139,22 +143,14 @@ export function GroupBookingPreview({
       {step === 2 && !confirmed && (
         <div className="space-y-4">
           <h3 className="text-lg font-semibold">Review your booking</h3>
-          <ReviewDetails
-            items={[
-              { label: "Point person", value: contact.name, icon: UserRound },
-              { label: "Email", value: contact.email, icon: Mail },
-              { label: "Mobile", value: contact.phone, icon: Phone },
-            ]}
+          <RegistrationAttendees people={[contact, ...people.slice(1)]} />
+          <RegistrationReview
+            workshopTitle={title}
+            schedule={schedule}
+            venue={venue}
           />
-          <ul className="text-sm">
-            {people.slice(1).map((person, index) => (
-              <li key={index}>{person.name}</li>
-            ))}
-          </ul>
           <div className="space-y-1 border-t pt-4">
-            <p>
-              {title} · {count} seats
-            </p>
+            <p>{count} seats</p>
             <p>
               {expired ? "Regular rate" : "Early Bird rate"}
               {discount > 0 && ` · ${discount * 100}% group discount`}

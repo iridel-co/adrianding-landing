@@ -247,7 +247,26 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   await page.getByLabel("Full name", { exact: true }).fill("Mika Reyes")
   await page.getByRole("button", { name: "Continue", exact: true }).click()
   await expect(page.getByText(/Booking total ₱26,125/)).toBeVisible()
-  await expect(page.getByText("Mika Reyes", { exact: true })).toBeVisible()
+  const attendees = page.getByRole("table", { name: "Attendees" })
+  await expect(
+    attendees.getByRole("row", { name: /Alex Reyes/ })
+  ).toContainText("Point person")
+  await expect(
+    attendees.getByRole("row", { name: /Mika Reyes/ })
+  ).toContainText("attendee2@example.test")
+  await expect(
+    attendees.getByRole("row", { name: /Mika Reyes/ })
+  ).toContainText("09171234561")
+  const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
+  await expect(
+    dialog.getByText("Workshop", { exact: true }).filter({ visible: true })
+  ).toBeVisible()
+  await expect(
+    dialog.getByText("Schedule", { exact: true }).filter({ visible: true })
+  ).toBeVisible()
+  await expect(
+    dialog.getByText("Venue", { exact: true }).filter({ visible: true })
+  ).toBeVisible()
   await page.getByRole("button", { name: "Simulate Early Bird ending" }).click()
   await expect(
     page.getByRole("dialog", { name: "Early Bird has ended" })
@@ -257,4 +276,23 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   await expect(
     page.getByText(/Sample booking confirmed for 5 people/)
   ).toBeVisible()
+})
+
+test("booking types keep separate contact drafts", async ({ page }) => {
+  await page.goto("/workshops/early-bird-example?bookingPreview=group")
+  await page
+    .locator("#workshop-registration-card")
+    .getByRole("button", { name: "Reserve your seat" })
+    .click()
+  const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
+  const name = dialog.getByLabel("Full name", { exact: true })
+  await name.fill("Solo registrant")
+  await dialog.getByText("Group booking", { exact: true }).click()
+  await expect(name).toHaveValue("")
+  await name.fill("Group contact")
+  await dialog.getByText("Individual booking", { exact: true }).click()
+  await expect(name).toHaveValue("Solo registrant")
+  await dialog.getByText("Group booking", { exact: true }).click()
+  await expect(name).toHaveValue("Group contact")
+  await dialog.getByText("Individual booking", { exact: true }).click()
 })
