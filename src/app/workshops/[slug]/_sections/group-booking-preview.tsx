@@ -168,20 +168,28 @@ export function GroupBookingPreview({
         >
           <dl className="border-border/60 bg-muted/30 space-y-3 rounded-xl border p-4">
             <div className="flex flex-wrap justify-between gap-2 text-sm">
-              <dt>
-                {expired ? "Regular rate" : "Early Bird rate"} · {count} seats
-              </dt>
-              <dd>{currency.format(rate)} per person</dd>
+              <dt>{expired ? "Regular rate" : "Early Bird rate"}</dt>
+              <dd className="tabular-nums">
+                {currency.format(rate)} × {count} people
+              </dd>
             </div>
-            {discount > 0 && (
-              <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <dt>Group discount ({discount * 100}%)</dt>
-                <dd>−{currency.format(subtotal * discount)}</dd>
-              </div>
-            )}
-            <div className="flex justify-between gap-2 border-t pt-3 font-semibold">
-              <dt>Booking total</dt>
-              <dd className="text-brand">{total}</dd>
+            <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t pt-3 font-semibold">
+              <dt className="flex flex-wrap items-center gap-2">
+                Booking total
+                {discount > 0 && (
+                  <span className="bg-brand/10 text-brand rounded-full px-2 py-0.5 text-xs">
+                    {discount * 100}% off
+                  </span>
+                )}
+              </dt>
+              <dd className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                {discount > 0 && (
+                  <s className="text-muted-foreground text-sm font-normal">
+                    {currency.format(subtotal)}
+                  </s>
+                )}
+                <span className="text-brand">{total}</span>
+              </dd>
             </div>
           </dl>
           <Button
