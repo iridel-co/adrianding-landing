@@ -217,3 +217,32 @@ test("workshop investment changes emphasis when early bird ends", async ({
     320
   )
 })
+
+test("embedded group booking reviews the updated total after expiry @layout", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/workshops/early-bird-example?bookingPreview=group")
+  await page
+    .locator("#workshop-registration-card")
+    .getByRole("button", { name: "Reserve your seat" })
+    .click()
+  await expect(
+    page.getByRole("button", { name: "Just myself" })
+  ).toHaveAttribute("aria-pressed", "true")
+  await page.getByRole("button", { name: "A group" }).click()
+  await page.getByRole("button", { name: "Fill sample details" }).click()
+  await page.getByRole("button", { name: "Continue", exact: true }).click()
+  await page.getByRole("button", { name: "Load sample group of five" }).click()
+  await page.getByRole("button", { name: "Review booking" }).click()
+  await expect(page.getByText(/Booking total ₱26,125/)).toBeVisible()
+  await page.getByRole("button", { name: "Simulate Early Bird ending" }).click()
+  await expect(
+    page.getByRole("dialog", { name: "Early Bird has ended" })
+  ).toContainText("₱30,875")
+  await page.getByRole("button", { name: "Review updated total" }).click()
+  await page.getByRole("button", { name: "Confirm sample booking" }).click()
+  await expect(
+    page.getByText(/Sample booking confirmed for 5 people/)
+  ).toBeVisible()
+})

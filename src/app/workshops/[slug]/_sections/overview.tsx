@@ -20,8 +20,10 @@ import { RegistrationDialog } from "./registration-dialog"
  */
 export function WorkshopOverview({
   workshop,
+  groupPreview,
 }: {
   workshop: ReturnType<typeof workshopView>
+  groupPreview?: boolean
 }) {
   const availability = getWorkshopAvailability(workshop)
 
@@ -90,6 +92,7 @@ export function WorkshopOverview({
             <RegistrationDialog
               workshop={workshop}
               triggerLabel="Reserve your seat"
+              groupPreview={groupPreview}
               className="mt-2 w-full"
             />
 

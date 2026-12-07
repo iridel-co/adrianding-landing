@@ -1,5 +1,13 @@
 # Website Design and Core Pages Delivery Plan
 
+### Embedded group booking preview
+
+The existing workshop reservation dialog offers the current individual form
+and a group preview on the local fixture page. The preview reuses shared form,
+accordion, dialog and review components and simulates confirmation and an
+Early Bird expiry. The Webpack fixture build and six Chromium workshop layout
+checks passed, including reviewing the new total after the expiry notice.
+
 ### Workshop Early Bird pricing
 
 The workshop detail uses separate rate and comparison cards when the public

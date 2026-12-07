@@ -22,7 +22,7 @@ import { StickyRegisterBar } from "./_sections/sticky-register-bar"
 
 type Params = {
   params: Promise<{ slug: string }>
-  searchParams?: Promise<{ session?: string }>
+  searchParams?: Promise<{ session?: string; bookingPreview?: string }>
 }
 export async function generateStaticParams() {
   return (await getPublicWorkshops()).map((workshop) => ({
@@ -45,11 +45,17 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
     getPublicTestimonials(),
   ])
   const config = getIntakeConfig()
+  const query = await searchParams
+  const groupPreview =
+    !config.enabled &&
+    (process.env.NODE_ENV === "development" ||
+      process.env.GROUP_BOOKING_PREVIEW === "1") &&
+    query?.bookingPreview === "group"
   const workshop = workshopView(
     content,
     "0920 900 7709",
     config,
-    (await searchParams)?.session,
+    query?.session,
     content.sessions.length === 0 && !content.lastSession
       ? (await getPublicWorkshops()).find((item) => item.slug === slug)
           ?.lastSession
@@ -60,7 +66,7 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
       <SiteNavbar />
       <main>
         <WorkshopHero workshop={workshop} />
-        <WorkshopOverview workshop={workshop} />
+        <WorkshopOverview workshop={workshop} groupPreview={groupPreview} />
         <WorkshopProof completed={workshop.status === "past"} />
         <WorkshopDetails workshop={workshop} />
         <WorkshopTestimonials
