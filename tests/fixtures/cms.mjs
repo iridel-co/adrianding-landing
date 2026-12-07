@@ -137,6 +137,28 @@ export function cmsReply(url) {
     const item = workshops.find(
       (workshop) => workshop.slug === decodeURIComponent(path.slice(10))
     )
+    if (!item && path === "workshops/early-bird-example") {
+      const source = cmsReply(
+        new URL("/api/public/workshops/exceptional-salesmanship", url)
+      )
+      return {
+        status: 200,
+        body: {
+          ...source.body,
+          slug: "early-bird-example",
+          sessions: [
+            {
+              ...session,
+              earlyBird: {
+                centavos: 550000,
+                startsAt: "2026-12-01T00:00:00+08:00",
+                endsAt: "2026-12-16T00:00:00+08:00",
+              },
+            },
+          ],
+        },
+      }
+    }
     if (!item) return missing
     const { nextSession, ...course } = item
     const hasWorkshopDetails = Boolean(nextSession || item.lastSession)

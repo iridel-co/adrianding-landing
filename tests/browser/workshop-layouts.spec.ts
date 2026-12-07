@@ -195,3 +195,25 @@ test("long workshop card titles fit with tags and details @layout", async ({
     await checkLayout(width === 360)
   }
 })
+
+test("workshop investment changes emphasis when early bird ends", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.clock.install({ time: new Date("2026-12-15T23:59:55+08:00") })
+  await page.goto("/workshops/early-bird-example")
+  const investment = page.getByRole("region", { name: "Workshop investment" })
+  await expect(investment.getByText(/^Ends in /)).toBeVisible()
+  const smallGroup = investment.getByRole("row", { name: /5–9 people/ })
+  await expect(smallGroup.getByRole("cell", { name: "₱5,225" })).toHaveClass(
+    /text-brand/
+  )
+  await page.clock.fastForward(6000)
+  await expect(investment.getByText("Offer ended")).toBeVisible()
+  await expect(smallGroup.getByRole("cell", { name: "₱6,175" })).toHaveClass(
+    /text-brand/
+  )
+  expect(await investment.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    320
+  )
+})

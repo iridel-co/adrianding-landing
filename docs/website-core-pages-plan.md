@@ -1,5 +1,18 @@
 # Website Design and Core Pages Delivery Plan
 
+### Workshop Early Bird pricing
+
+The workshop detail uses separate rate and comparison cards when the public
+session provides an optional Early Bird amount and offer window. The card
+updates the active rate at the offer cutoff. Sessions without promotional data
+retain the single-fee display. The Portal still owns booking prices and must
+publish the offer fields before the new panel appears against live session data.
+
+Formatting, source size, lint and types passed. The standard build stopped
+at the Turbopack CSS worker. The Webpack fixture build and all five focused
+Chromium workshop layout checks passed, including the cutoff transition and
+320px containment.
+
 ### Workshop card title wrapping
 
 Upcoming and past card titles can wrap long unbroken names. The local CMS

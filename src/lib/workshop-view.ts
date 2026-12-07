@@ -16,7 +16,15 @@ export function workshopView(
   intake?: IntakeConfig,
   selectedSessionId?: string,
   lastSession?: PublicWorkshop["lastSession"]
-): Workshop & { primerVideoUrl: string | null } {
+): Workshop & {
+  primerVideoUrl: string | null
+  pricing: {
+    regular: number
+    earlyBird: NonNullable<
+      NonNullable<PublicWorkshop["nextSession"]>["earlyBird"]
+    >
+  } | null
+} {
   const session =
     content.sessions.find((item) => item.id === selectedSessionId) ??
     content.sessions.find((item) => item.isRegistrationOpen) ??
@@ -30,6 +38,7 @@ export function workshopView(
     completedSession ||
     (session && !session.isRegistrationOpen && session.endDate < today)
   )
+  const promo = session?.earlyBird
   return {
     slug: content.slug,
     title: content.title,
@@ -48,6 +57,14 @@ export function workshopView(
     price: completedSession
       ? formatPublicPrice(completedSession.price)
       : workshopPrice({ ...content, nextSession: session }),
+    pricing:
+      session &&
+      !past &&
+      promo &&
+      Date.parse(promo.startsAt) < Date.parse(promo.endsAt) &&
+      promo.centavos < session.price.centavos
+        ? { regular: session.price.centavos, earlyBird: promo }
+        : null,
     image: content.heroImage?.url ?? "",
     status: past
       ? "past"

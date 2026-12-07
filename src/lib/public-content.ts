@@ -31,6 +31,14 @@ export const publicSessionSchema = z.object({
   venueMapUrl: nullableUrl,
   registrationCutoffAt: z.iso.datetime({ offset: true }).nullable(),
   price: publicPriceSchema,
+  earlyBird: z
+    .object({
+      centavos: z.number().int().nonnegative(),
+      startsAt: z.iso.datetime({ offset: true }),
+      endsAt: z.iso.datetime({ offset: true }),
+    })
+    .optional()
+    .catch(undefined),
   capacity: z.number().int().nonnegative(),
   seatsLeft: z.number().int().nonnegative().optional(),
   status: z.enum(["open", "closed"]),

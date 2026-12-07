@@ -6,6 +6,7 @@ import { PrimerPlayer } from "@/app/_components/primer-player"
 import { TrustLogos } from "@/app/_components/trust-logos"
 import { getWorkshopAvailability } from "@/lib/workshop-availability"
 import type { workshopView } from "@/lib/workshop-view"
+import { WorkshopPricing } from "./workshop-pricing"
 import { RegistrationDialog } from "./registration-dialog"
 
 /**
@@ -31,7 +32,7 @@ export function WorkshopOverview({
       </p>
 
       <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           {workshop.outcomes.length > 0 && (
             <>
               <h2 className="text-sm font-semibold tracking-[0.1em] uppercase">
@@ -57,11 +58,13 @@ export function WorkshopOverview({
               label="Where"
               value={workshopVenue(workshop.venue, workshop.city)}
             />
-            {(workshop.status !== "past" ||
-              workshop.price !== "Contact us for pricing") && (
-              <Meta icon={Tag} label="Investment" value={workshop.price} />
-            )}
+            {!workshop.pricing &&
+              (workshop.status !== "past" ||
+                workshop.price !== "Contact us for pricing") && (
+                <Meta icon={Tag} label="Investment" value={workshop.price} />
+              )}
           </dl>
+          {workshop.pricing && <WorkshopPricing {...workshop.pricing} />}
         </div>
 
         {workshop.status === "open" && (
