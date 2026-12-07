@@ -65,9 +65,12 @@ export function GroupBookingPreview({
     )
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-0 flex-1 flex-col">
       {step === 1 && (
-        <div className="space-y-4">
+        <div
+          className="min-h-0 space-y-4 overflow-y-auto pb-1"
+          data-slot="group-booking-content"
+        >
           <p className="text-sm">
             {count} {count === 1 ? "person" : "people"}, including the point
             person
@@ -77,18 +80,18 @@ export function GroupBookingPreview({
             collapsible
             value={open}
             onValueChange={setOpen}
-            className="space-y-2"
+            className="w-full"
           >
             {people.slice(1).map((person, index) => (
               <AccordionItem
                 key={index}
                 value={String(index)}
-                className="bg-brand/10 overflow-hidden rounded-lg border-0"
+                className="border-border/70"
               >
-                <AccordionTrigger className="data-[state=open]:bg-brand data-[state=open]:text-brand-foreground px-4 py-3 data-[state=open]:[&>svg]:text-white">
+                <AccordionTrigger className="py-3 text-[1.0625rem]">
                   {person.name || `Attendee ${index + 2}`}
                 </AccordionTrigger>
-                <AccordionContent className="space-y-3 p-4">
+                <AccordionContent className="space-y-3">
                   <RegistrationContact
                     person={person}
                     update={(entry) => update(index + 1, entry)}
@@ -131,16 +134,13 @@ export function GroupBookingPreview({
               Load sample group of five
             </Button>
           </div>
-          <RegistrationFooter
-            phone={phone}
-            onBack={() => setStep(0)}
-            onAction={() => setStep(2)}
-            disabled={count < 2 || !complete}
-          />
         </div>
       )}
       {step === 2 && !confirmed && (
-        <div className="space-y-4">
+        <div
+          className="min-h-0 space-y-4 overflow-y-auto pb-1"
+          data-slot="group-booking-content"
+        >
           <h3 className="text-lg font-semibold">Review your booking</h3>
           <RegistrationReview
             workshopTitle={title}
@@ -159,12 +159,19 @@ export function GroupBookingPreview({
           >
             Simulate Early Bird ending
           </Button>
+        </div>
+      )}
+      {step > 0 && !confirmed && (
+        <div className="shrink-0">
           <RegistrationFooter
             phone={phone}
-            final
-            label="Confirm sample booking"
-            onBack={() => setStep(1)}
-            onAction={() => setConfirmed(true)}
+            final={step === 2}
+            disabled={step === 1 && (count < 2 || !complete)}
+            onBack={() => setStep(step - 1)}
+            onAction={() => {
+              if (step === 1) setStep(2)
+              else setConfirmed(true)
+            }}
           />
         </div>
       )}

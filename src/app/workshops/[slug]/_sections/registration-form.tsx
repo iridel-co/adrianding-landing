@@ -194,7 +194,7 @@ export function RegistrationForm({
 
   return (
     <form
-      className="min-w-0"
+      className="flex min-h-0 min-w-0 flex-col"
       noValidate
       onSubmit={(event) => {
         if (group && step > 0) {
@@ -241,7 +241,7 @@ export function RegistrationForm({
         <div
           ref={showingGroup ? paneRef : undefined}
           hidden={!showingGroup}
-          className="mt-4"
+          className={showingGroup ? "mt-4 flex min-h-0 flex-col" : undefined}
         >
           <GroupBookingPreview
             title={workshopTitle}
@@ -258,7 +258,7 @@ export function RegistrationForm({
           />
         </div>
       )}
-      <div hidden={group && step > 0}>
+      <div hidden={showingGroup} className="min-h-0 overflow-y-auto">
         <fieldset
           disabled={locked || submitting}
           className="m-0 min-w-0 border-0 p-0"

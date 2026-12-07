@@ -272,7 +272,7 @@ test("embedded group booking reviews the updated total after expiry @layout", as
     page.getByRole("dialog", { name: "Early Bird has ended" })
   ).toContainText("₱30,875")
   await page.getByRole("button", { name: "Review updated total" }).click()
-  await page.getByRole("button", { name: "Confirm sample booking" }).click()
+  await page.getByRole("button", { name: "Finish", exact: true }).click()
   await expect(
     page.getByText(/Sample booking confirmed for 5 people/)
   ).toBeVisible()

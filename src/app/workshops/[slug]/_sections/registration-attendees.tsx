@@ -24,11 +24,14 @@ export function RegistrationAttendees({ people }: { people: Person[] }) {
           </TableHead>
           <TableHead
             scope="col"
-            className="w-[40%] px-1.5 text-xs sm:px-2 sm:text-sm"
+            className="w-[40%] px-1.5 text-center text-xs sm:px-2 sm:text-sm"
           >
             Email
           </TableHead>
-          <TableHead scope="col" className="px-1.5 text-xs sm:px-2 sm:text-sm">
+          <TableHead
+            scope="col"
+            className="px-1.5 text-center text-xs sm:px-2 sm:text-sm"
+          >
             Mobile
           </TableHead>
         </TableRow>
