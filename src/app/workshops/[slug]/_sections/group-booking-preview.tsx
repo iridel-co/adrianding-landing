@@ -1,7 +1,7 @@
 "use client"
 
 import { Trash2 } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { RegistrationReview } from "./registration-review"
 import { RegistrationAttendees } from "./registration-attendees"
 import { RegistrationScrollPane } from "./registration-scroll-pane"
@@ -22,7 +22,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
-import { blank, examples, type Person } from "./group-booking-people"
+import {
+  attendeeErrors,
+  blank,
+  examples,
+  type Person,
+} from "./group-booking-people"
 
 export function GroupBookingPreview({
   title,
@@ -44,6 +49,8 @@ export function GroupBookingPreview({
   const [confirmed, setConfirmed] = useState(false)
   const [people, setPeople] = useState([blank])
   const [open, setOpen] = useState("")
+  const [showErrors, setShowErrors] = useState(false)
+  const content = useRef<HTMLDivElement>(null)
   const [expired, setExpired] = useState(false)
   const [showExpiry, setShowExpiry] = useState(false)
   const count = people.length
@@ -61,17 +68,26 @@ export function GroupBookingPreview({
     setPeople((current) =>
       current.map((entry, position) => (position === index ? person : entry))
     )
-  const complete = people
-    .slice(1)
-    .every(
-      ({ name, email, phone }) =>
-        name.trim() &&
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-        phone.replace(/\D/g, "").length >= 7
+  const validation = people.slice(1).map(attendeeErrors)
+  const continueToReview = () => {
+    const firstInvalid = validation.findIndex(
+      (errors) => Object.keys(errors).length > 0
     )
+    if (firstInvalid === -1) {
+      setStep(2)
+      return
+    }
+    setShowErrors(true)
+    setOpen(String(firstInvalid))
+    requestAnimationFrame(() =>
+      content.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus()
+    )
+  }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div ref={content} className="flex min-h-0 flex-1 flex-col">
       {step === 1 && (
         <div className="mb-3 shrink-0 space-y-2">
           <p className="text-sm">
@@ -131,6 +147,7 @@ export function GroupBookingPreview({
                 <AccordionContent className="space-y-3">
                   <RegistrationContact
                     person={person}
+                    attendeeErrors={showErrors ? validation[index] : undefined}
                     update={(entry) => update(index + 1, entry)}
                   />
                   <Button
@@ -212,19 +229,19 @@ export function GroupBookingPreview({
       )}
       {step > 0 && !confirmed && (
         <div className="shrink-0">
-          {step === 1 && !complete && (
+          {step === 1 && count < 2 && (
             <p role="status" className="text-muted-foreground mt-2 text-xs">
-              Enter a valid name, email, and mobile number for each attendee to
-              continue.
+              Add at least one attendee to continue.
             </p>
           )}
           <RegistrationFooter
             phone={phone}
             final={step === 3}
-            disabled={step === 1 && (count < 2 || !complete)}
+            disabled={step === 1 && count < 2}
             onBack={() => setStep(step - 1)}
             onAction={() => {
-              if (step < 3) setStep(step + 1)
+              if (step === 1) continueToReview()
+              else if (step === 2) setStep(3)
               else setConfirmed(true)
             }}
           />

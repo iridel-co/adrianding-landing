@@ -33,14 +33,22 @@ const fields = [
 
 type Props =
   | { register: UseFormRegister<FormValues>; errors: FieldErrors<FormValues> }
-  | { person: Person; update: (person: Person) => void }
+  | {
+      person: Person
+      update: (person: Person) => void
+      attendeeErrors?: Partial<Record<keyof Person, string>>
+    }
 
 export function RegistrationContact(props: Props) {
   return fields.map(({ field, key, label, ...input }) => (
     <FormField
       key={field}
       label={label}
-      error={"errors" in props ? props.errors[field]?.message : undefined}
+      error={
+        "errors" in props
+          ? props.errors[field]?.message
+          : props.attendeeErrors?.[key]
+      }
     >
       {(control) => (
         <Input
