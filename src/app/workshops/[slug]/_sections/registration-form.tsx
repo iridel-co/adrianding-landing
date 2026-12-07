@@ -30,9 +30,8 @@ import {
 } from "./registration-model"
 import { FormField as Field } from "@/app/_components/form-field"
 import { useStepNavigation } from "@/app/_lib/use-step-navigation"
-import { ArrowLeft, ArrowRight, Phone, Check } from "lucide-react"
+import { RegistrationFooter } from "./registration-footer"
 import { gsap, useGSAP } from "@/app/_lib/gsap"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { WorkshopAvailability } from "@/lib/workshop-availability"
 import { cn } from "@/lib/utils"
@@ -259,6 +258,7 @@ export function RegistrationForm({
         <div hidden={step === 0} className="mt-6">
           <GroupBookingPreview
             title={workshopTitle}
+            phone={phone}
             step={step}
             setStep={goTo}
             contact={{
@@ -398,69 +398,19 @@ export function RegistrationForm({
             date.
           </p>
         )}
-        {/* Keep the contact alternative separate from full-width mobile actions. */}
-        <div className="mt-3 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:flex-wrap-reverse sm:items-center sm:justify-between sm:gap-x-6">
-          <p className="text-muted-foreground/70 flex items-center gap-2 text-xs">
-            <Phone className="size-3.5 shrink-0" />
-            <span>
-              Rather ask first?{" "}
-              {phone ? "Call or text " : "See the contact details below."}
-              {phone && (
-                <a
-                  href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                  className="hover:text-foreground font-medium whitespace-nowrap underline"
-                >
-                  {phone}
-                </a>
-              )}
-            </span>
-          </p>
-
-          <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-            {step > 0 && (
-              <Button
-                className="min-w-0 flex-1 sm:flex-none"
-                type="button"
-                variant="ghost"
-                onClick={back}
-                disabled={pending || submitting || locked}
-              >
-                <ArrowLeft className="size-4" />
-                Back
-              </Button>
-            )}
-            {/* Separate nodes keep a rapid Continue click from activating Finish. */}
-            {step < STEPS.length - 1 ? (
-              <Button
-                className="min-w-0 flex-1 sm:flex-none"
-                key="continue"
-                type="submit"
-                variant="brand"
-                onClick={(event) => {
-                  if (event.detail >= 2) event.preventDefault()
-                }}
-                disabled={pending || submitting || locked}
-                aria-busy={pending}
-              >
-                Continue
-                <ArrowRight className="size-4" />
-              </Button>
-            ) : (
-              <Button
-                className="min-w-0 flex-1 whitespace-nowrap sm:flex-none"
-                key="submit"
-                type="submit"
-                variant="brand"
-                disabled={
-                  !enabled || (config.turnstileEnabled && !token) || submitting
-                }
-              >
-                {submitting ? "Submitting…" : "Finish"}
-                <Check className="size-4 shrink-0" aria-hidden />
-              </Button>
-            )}
-          </div>
-        </div>
+        <RegistrationFooter
+          phone={phone}
+          onBack={step > 0 ? back : undefined}
+          backDisabled={pending || submitting || locked}
+          final={step === STEPS.length - 1}
+          pending={pending}
+          submitting={submitting}
+          disabled={
+            step === STEPS.length - 1
+              ? !enabled || (config.turnstileEnabled && !token) || submitting
+              : pending || submitting || locked
+          }
+        />
       </div>
     </form>
   )

@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { Mail, Phone, UserRound } from "lucide-react"
+import { RegistrationFooter } from "./registration-footer"
+import { RegistrationContact } from "./registration-contact"
 import { ReviewDetails } from "@/app/_components/review-details"
 import {
   Accordion,
@@ -18,20 +20,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
-import {
-  blank,
-  examples,
-  PersonFields,
-  type Person,
-} from "./group-booking-people"
+import { blank, examples, type Person } from "./group-booking-people"
 
 export function GroupBookingPreview({
   title,
+  phone,
   contact,
   step,
   setStep,
 }: {
   title: string
+  phone?: string
   contact: Person
   step: number
   setStep: (step: number) => void
@@ -87,7 +86,7 @@ export function GroupBookingPreview({
                   {person.name || `Attendee ${index + 2}`}
                 </AccordionTrigger>
                 <AccordionContent className="space-y-3 p-4">
-                  <PersonFields
+                  <RegistrationContact
                     person={person}
                     update={(entry) => update(index + 1, entry)}
                   />
@@ -129,19 +128,12 @@ export function GroupBookingPreview({
               Load sample group of five
             </Button>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="ghost" onClick={() => setStep(0)}>
-              Back
-            </Button>
-            <Button
-              type="button"
-              variant="brand"
-              disabled={count < 2 || !complete}
-              onClick={() => setStep(2)}
-            >
-              Review booking
-            </Button>
-          </div>
+          <RegistrationFooter
+            phone={phone}
+            onBack={() => setStep(0)}
+            onAction={() => setStep(2)}
+            disabled={count < 2 || !complete}
+          />
         </div>
       )}
       {step === 2 && !confirmed && (
@@ -171,29 +163,24 @@ export function GroupBookingPreview({
               Booking total {total}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="ghost" onClick={() => setStep(1)}>
-              Edit group
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={expired}
-              onClick={() => {
-                setExpired(true)
-                setShowExpiry(true)
-              }}
-            >
-              Simulate Early Bird ending
-            </Button>
-            <Button
-              type="button"
-              variant="brand"
-              onClick={() => setConfirmed(true)}
-            >
-              Confirm sample booking
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={expired}
+            onClick={() => {
+              setExpired(true)
+              setShowExpiry(true)
+            }}
+          >
+            Simulate Early Bird ending
+          </Button>
+          <RegistrationFooter
+            phone={phone}
+            final
+            label="Confirm sample booking"
+            onBack={() => setStep(1)}
+            onAction={() => setConfirmed(true)}
+          />
         </div>
       )}
       {step === 2 && confirmed && (

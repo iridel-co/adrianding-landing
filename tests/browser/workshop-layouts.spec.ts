@@ -237,8 +237,17 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   await page.getByLabel("Mobile number").fill("09171234567")
   await page.getByRole("button", { name: "Continue", exact: true }).click()
   await page.getByRole("button", { name: "Load sample group of five" }).click()
-  await page.getByRole("button", { name: "Review booking" }).click()
+  await expect(
+    page.getByRole("link", { name: "0920 900 7709" }).first()
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Mika Cruz" }).click()
+  await expect(page.getByLabel("Full name", { exact: true })).toHaveValue(
+    "Mika Cruz"
+  )
+  await page.getByLabel("Full name", { exact: true }).fill("Mika Reyes")
+  await page.getByRole("button", { name: "Continue", exact: true }).click()
   await expect(page.getByText(/Booking total ₱26,125/)).toBeVisible()
+  await expect(page.getByText("Mika Reyes", { exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Simulate Early Bird ending" }).click()
   await expect(
     page.getByRole("dialog", { name: "Early Bird has ended" })

@@ -1,5 +1,11 @@
 # Website Design and Core Pages Delivery Plan
 
+### Shared registration controls
+
+The local group preview uses the same contact fields and footer as individual
+registration. Booking-type radios reuse the animated selection tile from the
+corporate inquiry form.
+
 ### Booking type in the registration stepper
 
 The fixture-backed dialog uses one stepper. Step 1 pairs the existing contact

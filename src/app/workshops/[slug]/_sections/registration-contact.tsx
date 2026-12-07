@@ -1,53 +1,61 @@
 import { Input } from "@/components/ui/input"
-import { FormField as Field } from "@/app/_components/form-field"
+import { FormField } from "@/app/_components/form-field"
 import type { FieldErrors, UseFormRegister } from "react-hook-form"
+import type { Person } from "./group-booking-people"
 import type { FormValues } from "./registration-model"
 
-export function RegistrationContact({
-  register,
-  errors,
-}: {
-  register: UseFormRegister<FormValues>
-  errors: FieldErrors<FormValues>
-}) {
-  return (
-    <>
-      {" "}
-      <Field label="Full name" error={errors.fullName?.message}>
-        {(control) => (
-          <Input
-            {...control}
-            className="h-12 text-base"
-            autoComplete="name"
-            placeholder="Juan Dela Cruz"
-            {...register("fullName")}
-          />
-        )}
-      </Field>
-      <Field label="Email" error={errors.email?.message}>
-        {(control) => (
-          <Input
-            {...control}
-            type="email"
-            className="h-12 text-base"
-            autoComplete="email"
-            placeholder="juan@email.com"
-            {...register("email")}
-          />
-        )}
-      </Field>
-      <Field label="Mobile number" error={errors.phone?.message}>
-        {(control) => (
-          <Input
-            {...control}
-            type="tel"
-            className="h-12 text-base"
-            autoComplete="tel"
-            placeholder="0917 000 0000"
-            {...register("phone")}
-          />
-        )}
-      </Field>
-    </>
-  )
+const fields = [
+  {
+    field: "fullName",
+    key: "name",
+    label: "Full name",
+    type: "text",
+    autoComplete: "name",
+    placeholder: "Juan Dela Cruz",
+  },
+  {
+    field: "email",
+    key: "email",
+    label: "Email",
+    type: "email",
+    autoComplete: "email",
+    placeholder: "juan@email.com",
+  },
+  {
+    field: "phone",
+    key: "phone",
+    label: "Mobile number",
+    type: "tel",
+    autoComplete: "tel",
+    placeholder: "0917 000 0000",
+  },
+] as const
+
+type Props =
+  | { register: UseFormRegister<FormValues>; errors: FieldErrors<FormValues> }
+  | { person: Person; update: (person: Person) => void }
+
+export function RegistrationContact(props: Props) {
+  return fields.map(({ field, key, label, ...input }) => (
+    <FormField
+      key={field}
+      label={label}
+      error={"errors" in props ? props.errors[field]?.message : undefined}
+    >
+      {(control) => (
+        <Input
+          {...control}
+          {...input}
+          className="h-12 text-base"
+          {...("register" in props
+            ? props.register(field)
+            : {
+                value: props.person[key],
+                onChange: (event) =>
+                  props.update({ ...props.person, [key]: event.target.value }),
+              })}
+        />
+      )}
+    </FormField>
+  ))
 }
