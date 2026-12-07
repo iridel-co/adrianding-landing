@@ -30,7 +30,7 @@ export function firstNameOf(fullName: string | undefined): string | null {
   return first ? first : null
 }
 
-// Only validated Portal acceptance can populate the current confirmation pages.
+// Sample receipts are identified separately from Portal acceptances.
 const receiptSchema = z
   .discriminatedUnion("kind", [
     receiptFields.options[0].extend({
@@ -40,6 +40,7 @@ const receiptSchema = z
       schedule: z.string(),
       venue: z.string(),
       price: z.string(),
+      sample: z.literal(true).optional(),
       groupSize: z.number().int().min(2).optional(),
       groupAttendees: z.array(z.string()).min(2).optional(),
       result: registrationAcceptedSchema,

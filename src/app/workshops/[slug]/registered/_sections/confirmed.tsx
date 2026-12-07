@@ -29,9 +29,11 @@ const STEPS = [
 export function RegisteredConfirmed({
   workshop,
   receipt,
+  sampleConfirmation = false,
 }: {
   workshop: Workshop
   receipt: WorkshopReceipt | null
+  sampleConfirmation?: boolean
 }) {
   const firstName = firstNameOf(receipt?.fullName)
   return (
@@ -44,14 +46,18 @@ export function RegisteredConfirmed({
             </span>
           )}
           <h1 className="mt-7 font-serif text-[2.5rem] leading-[1.05] tracking-[-0.02em] text-balance sm:text-[3.25rem] lg:text-[4rem]">
-            {firstName
-              ? `Registration accepted, ${firstName}.`
-              : receipt
-                ? "Registration accepted."
-                : "Workshop registration"}
+            {sampleConfirmation && receipt
+              ? "Sample booking complete."
+              : firstName
+                ? `Registration accepted, ${firstName}.`
+                : receipt
+                  ? "Registration accepted."
+                  : "Workshop registration"}
           </h1>
           <p className="text-muted-foreground mt-6 text-lg leading-relaxed text-pretty lg:text-xl">
-            {receipt ? (
+            {sampleConfirmation && receipt ? (
+              <>You completed the booking preview for {workshop.title}.</>
+            ) : receipt ? (
               <>
                 Your request for{" "}
                 <span className="text-foreground font-medium">
@@ -74,7 +80,7 @@ export function RegisteredConfirmed({
             </Link>
           </Button>
         </Reveal>
-        {receipt && "reference" in receipt.result && (
+        {!sampleConfirmation && receipt && "reference" in receipt.result && (
           <Reveal
             stagger={0.08}
             className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-6"
@@ -128,11 +134,13 @@ export function RegisteredConfirmed({
           </Reveal>
         )}
         <p className="text-muted-foreground mx-auto mt-12 max-w-2xl text-center text-sm leading-relaxed">
-          {receipt && "reference" in receipt.result
-            ? "Email jobs were queued with acceptance; delivery is not confirmed here. If instructions are missing, check spam or contact the team."
-            : receipt
-              ? "Your request was accepted. Contact the team if you need help with registration details."
-              : "Contact the team if you need help finding an existing registration."}
+          {sampleConfirmation && receipt
+            ? null
+            : receipt && "reference" in receipt.result
+              ? "Email jobs were queued with acceptance; delivery is not confirmed here. If instructions are missing, check spam or contact the team."
+              : receipt
+                ? "Your request was accepted. Contact the team if you need help with registration details."
+                : "Contact the team if you need help finding an existing registration."}
         </p>
       </div>
     </section>

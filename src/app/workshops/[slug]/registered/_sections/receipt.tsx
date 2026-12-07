@@ -10,14 +10,18 @@ import { RegisteredExpect } from "./expect"
 
 export function RegisteredReceipt({
   workshop,
+  sampleConfirmation = false,
 }: {
+  sampleConfirmation?: boolean
   workshop: Workshop & { primerVideoUrl?: string | null }
 }) {
   const [receipt, setReceipt] = useState<WorkshopReceipt | null>(null)
-  useEffect(
-    () => setReceipt(readReceipt("workshop", workshop.slug)),
-    [workshop.slug]
-  )
+  useEffect(() => {
+    const saved = readReceipt("workshop", workshop.slug)
+    setReceipt(
+      saved && Boolean(saved.sample) === sampleConfirmation ? saved : null
+    )
+  }, [workshop.slug, sampleConfirmation])
   const selected = receipt
     ? {
         ...workshop,
@@ -30,8 +34,14 @@ export function RegisteredReceipt({
     : workshop
   return (
     <>
-      <RegisteredConfirmed workshop={selected} receipt={receipt} />
-      {receipt && <RegisteredPayment workshop={selected} receipt={receipt} />}
+      <RegisteredConfirmed
+        workshop={selected}
+        receipt={receipt}
+        sampleConfirmation={sampleConfirmation}
+      />
+      {receipt && !sampleConfirmation && (
+        <RegisteredPayment workshop={selected} receipt={receipt} />
+      )}
       <RegisteredPrimer workshop={selected} />
       <RegisteredExpect workshop={selected} groupSize={receipt?.groupSize} />
     </>

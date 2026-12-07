@@ -2,6 +2,10 @@
 
 ### Workshop catalogue booking preview
 
+Set `DISABLE_BOOKING_SUBMISSIONS=true` in the branch preview to test
+individual and group bookings with CMS content and no Portal submissions.
+The workshop confirmation identifies sample bookings and omits payment details.
+
 The local fixture launcher enables group booking from every registerable
 workshop detail without a query parameter. The preview uses the selected
 session’s fees, offer window and available seats. The regular-rate and

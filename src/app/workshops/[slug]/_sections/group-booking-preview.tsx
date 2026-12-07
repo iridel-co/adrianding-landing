@@ -39,6 +39,7 @@ export function GroupBookingPreview({
   contact,
   step,
   setStep,
+  onPreviewConfirm,
 }: {
   pricing: GroupPreviewPricing
   title: string
@@ -48,6 +49,7 @@ export function GroupBookingPreview({
   contact: Person
   step: number
   setStep: (step: number) => void
+  onPreviewConfirm?: (person: Person, total: string, groupSize: number) => void
 }) {
   const [confirmed, setConfirmed] = useState(false)
   const [people, setPeople] = useState([blank])
@@ -259,6 +261,7 @@ export function GroupBookingPreview({
             onAction={() => {
               if (step === 1) continueToReview()
               else if (step === 2) setStep(3)
+              else if (onPreviewConfirm) onPreviewConfirm(contact, total, count)
               else setConfirmed(true)
             }}
           />

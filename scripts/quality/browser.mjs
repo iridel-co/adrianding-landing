@@ -49,6 +49,19 @@ try {
       { ...env, GROUP_BOOKING_PREVIEW: "all" }
     )
     process.exitCode = 0
+  } else if (args.some((arg) => arg.includes("workshop-no-send.spec"))) {
+    const sampleEnv = {
+      ...env,
+      DISABLE_BOOKING_SUBMISSIONS: "true",
+      GROUP_BOOKING_PREVIEW: "",
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "local-fixture-key",
+    }
+    await run("node_modules/next/dist/bin/next", ["build"], sampleEnv)
+    await run(
+      "node_modules/@playwright/test/cli.js",
+      ["test", ...args],
+      sampleEnv
+    )
   } else {
     const enabledOnly = args.some((arg) => arg.includes("intake-enabled.spec"))
     const bypassOnly = args.some((arg) => arg.includes("intake-bypass.spec"))

@@ -2,7 +2,6 @@
 
 import type { GroupPreviewPricing } from "./workshop-prices"
 import { focusInvalidStep } from "@/app/_lib/focus-invalid-step"
-import { FormSelect } from "@/app/_components/form-select"
 import { FormErrorToast } from "@/app/_components/form-error-toast"
 
 import { useEffect, useId, useRef, useState } from "react"
@@ -12,21 +11,21 @@ import { Turnstile } from "@/app/_components/turnstile"
 import { saveReceipt } from "@/app/_lib/handoff"
 import { registrationAcceptedSchema } from "@/lib/registration"
 import type { IntakeConfig } from "@/lib/intake"
+import { sampleRegistrationReceipt } from "./sample-registration-receipt"
 import { RegistrationConsent } from "./registration-consent"
+import { RegistrationDetails } from "./registration-details"
 import { RegistrationContact } from "./registration-contact"
 import { BookingType } from "./booking-type"
 import { GroupBookingPreview } from "./group-booking-preview"
 import { RegistrationReview } from "./registration-review"
-import { Controller, useForm, type FieldErrors } from "react-hook-form"
+import { useForm, type FieldErrors } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   GROUP_STEP_TITLES,
-  SALARY_RANGES,
   schema,
   STEPS,
   type FormValues,
 } from "./registration-model"
-import { FormField as Field } from "@/app/_components/form-field"
 import { useStepNavigation } from "@/app/_lib/use-step-navigation"
 import {
   registrationDefaults,
@@ -35,11 +34,8 @@ import {
 import { RegistrationScrollPane } from "./registration-scroll-pane"
 import { RegistrationFooter } from "./registration-footer"
 import { useRegistrationStepMotion } from "./use-registration-step-motion"
-import { Input } from "@/components/ui/input"
 import type { WorkshopAvailability } from "@/lib/workshop-availability"
 import { RegistrationProgress } from "./registration-progress"
-
-/** Progressive registration hands details to the dedicated confirmation route. */
 
 type Props = {
   slug: string
@@ -158,7 +154,35 @@ export function RegistrationForm({
   const onInvalid = (fieldErrors: FieldErrors<FormValues>) =>
     focusInvalidStep(fieldErrors, STEPS, goTo, setFocus)
 
+  const previewReceipt =
+    groupPreview?.sampleConfirmation && !enabled && availability.canRegister && workshopSessionId
+      ? (
+          contact: { name: string; email: string; phone: string },
+          total: string,
+          groupSize?: number
+        ) =>
+          router.push(
+            sampleRegistrationReceipt(
+              slug,
+              workshopSessionId,
+              workshopTitle,
+              schedule,
+              venue,
+              total,
+              contact,
+              groupSize
+            )
+          )
+      : undefined
+
   const onSubmit = async (values: FormValues) => {
+    if (previewReceipt) {
+      previewReceipt(
+        { name: values.fullName, email: values.email, phone: values.phone },
+        price
+      )
+      return
+    }
     if (!enabled || !workshopSessionId) {
       setError("root", {
         message:
@@ -240,6 +264,7 @@ export function RegistrationForm({
             phone={phone}
             step={group ? step : 0}
             setStep={goTo}
+            onPreviewConfirm={previewReceipt}
             contact={{
               name: getValues("fullName"),
               email: getValues("email"),
@@ -270,57 +295,12 @@ export function RegistrationForm({
             )}
 
             {step === 1 && (
-              <>
-                <Field
-                  label="Occupation / role"
-                  error={errors.occupation?.message}
-                >
-                  {(control) => (
-                    <Input
-                      {...control}
-                      className="h-12 text-base"
-                      placeholder="e.g. Insurance advisor"
-                      {...register("occupation")}
-                    />
-                  )}
-                </Field>
-                <Field label="Salary range" error={errors.salaryRange?.message}>
-                  {(input) => (
-                    <Controller
-                      name="salaryRange"
-                      control={formControl}
-                      render={({ field }) => (
-                        <FormSelect
-                          {...input}
-                          ref={field.ref}
-                          name={field.name}
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          onBlur={field.onBlur}
-                          disabled={locked || submitting}
-                          aria-label="Salary range (required)"
-                          placeholder="Select a range"
-                          options={SALARY_RANGES.map((value) => ({
-                            value,
-                            label: value,
-                          }))}
-                        />
-                      )}
-                    />
-                  )}
-                </Field>
-                <Field label="City (optional)" error={errors.city?.message}>
-                  {(control) => (
-                    <Input
-                      {...control}
-                      className="h-12 text-base"
-                      autoComplete="address-level2"
-                      placeholder="Cebu City"
-                      {...register("city")}
-                    />
-                  )}
-                </Field>
-              </>
+              <RegistrationDetails
+                register={register}
+                formControl={formControl}
+                errors={errors}
+                disabled={locked || submitting}
+              />
             )}
 
             {step === 2 && (
@@ -369,7 +349,9 @@ export function RegistrationForm({
           submitting={submitting}
           disabled={
             step === STEPS.length - 1
-              ? !enabled || (config.turnstileEnabled && !token) || submitting
+              ? (!previewReceipt &&
+                  (!enabled || (config.turnstileEnabled && !token))) ||
+                submitting
               : pending || submitting || locked
           }
         />

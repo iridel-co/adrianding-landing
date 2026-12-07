@@ -1,3 +1,4 @@
+import { workshopSubmissionsDisabled } from "@/lib/workshop-booking-preview"
 import { getIntakeConfig } from "@/lib/intake-config"
 import type { Metadata } from "next"
 import { SiteNavbar } from "@/app/_components/site-navbar"
@@ -44,7 +45,9 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
     getPublicWorkshop(slug),
     getPublicTestimonials(),
   ])
+  const sampleConfirmation = workshopSubmissionsDisabled()
   const config = getIntakeConfig()
+  if (sampleConfirmation) config.enabled = false
   const query = await searchParams
   const workshop = workshopView(
     content,
@@ -60,11 +63,13 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
   const groupPreview =
     !config.enabled &&
     workshop.pricing &&
-    (previewMode === "all" ||
+    (sampleConfirmation ||
+      previewMode === "all" ||
       ((previewMode === "1" || process.env.NODE_ENV === "development") &&
         query?.bookingPreview === "group"))
       ? {
           ...workshop.pricing,
+          sampleConfirmation,
           seatsLeft: workshop.seatsTotal ? workshop.seatsLeft : undefined,
         }
       : undefined

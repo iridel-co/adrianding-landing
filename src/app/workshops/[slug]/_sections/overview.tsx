@@ -104,9 +104,11 @@ export function WorkshopOverview({
 
             {availability.canRegister && (
               <p className="text-muted-foreground mt-4 text-xs leading-relaxed">
-                {workshop.intake?.enabled && workshop.workshopSessionId
-                  ? "Complete the form to request registration. The Portal confirms eligibility when you submit."
-                  : "Online registration is currently unavailable. Contact the team directly to register."}
+                {groupPreview?.sampleConfirmation
+                  ? "Sample booking. No registration or email will be sent."
+                  : workshop.intake?.enabled && workshop.workshopSessionId
+                    ? "Complete the form to request registration. The Portal confirms eligibility when you submit."
+                    : "Online registration is currently unavailable. Contact the team directly to register."}
               </p>
             )}
           </aside>
