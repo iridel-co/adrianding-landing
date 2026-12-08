@@ -244,11 +244,50 @@ test("embedded group booking reviews the updated total after expiry @layout", as
   await expect(
     page.getByRole("link", { name: "0920 900 7709" }).first()
   ).toBeVisible()
-  await page.getByRole("button", { name: "Mika Cruz" }).click()
-  await expect(page.getByLabel("Full name", { exact: true })).toHaveValue(
-    "Mika Cruz"
-  )
-  await page.getByLabel("Full name", { exact: true }).fill("Mika Reyes")
+  const editor = page.getByRole("table", { name: "Edit attendees" })
+  await expect(editor.getByRole("row").nth(1)).toContainText("Alex Reyes")
+  const attendee = editor
+    .getByRole("row")
+    .nth(2)
+    .getByLabel("Full name", { exact: true })
+  await expect(attendee).toHaveValue("Mika Cruz")
+  await attendee.fill("Mika Reyes")
+  for (const width of [390, 900]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(editor).toBeVisible()
+    expect(
+      await editor.evaluate(
+        (table) =>
+          table.parentElement!.scrollWidth <= table.parentElement!.clientWidth
+      )
+    ).toBe(true)
+  }
+  const add = page.getByRole("button", { name: "Add another person" })
+  await expect(
+    page.getByText("Your group saves 5%. Add 4 more people for 10% off.")
+  ).toHaveCount(0)
+  await add.click()
+  await expect(
+    page.getByText("Your group saves 5%. Add 4 more people for 10% off.")
+  ).toBeVisible()
+  await add.click()
+  await expect(
+    page.getByText("Your group saves 5%. Add 3 more people for 10% off.")
+  ).toBeVisible()
+  await page
+    .getByRole("button", { name: "Continue", exact: true })
+    .press("Enter")
+  await expect(
+    editor.getByText("Enter the attendee’s full name.").first()
+  ).toBeVisible()
+  await expect(
+    editor.getByLabel("Full name", { exact: true }).nth(4)
+  ).toBeFocused()
+  await editor.getByRole("button", { name: "Remove attendee 7" }).click()
+  await editor.getByRole("button", { name: "Remove attendee 6" }).click()
+  await expect(
+    page.getByText("Your group saves 5%. Add 4 more people for 10% off.")
+  ).toHaveCount(0)
   await page.getByRole("button", { name: "Continue", exact: true }).click()
   await expect(page.getByText(/Booking total/)).toHaveCount(0)
   const attendees = page.getByRole("table", { name: "Attendees" })
@@ -344,6 +383,11 @@ test("regular workshops use their own fee and seat limit in the group preview", 
   await dialog
     .getByRole("button", { name: "Load sample group of five" })
     .click()
+  await dialog.getByRole("button", { name: "Add another person" }).click()
+  await expect(
+    dialog.getByText("Your group saves 5%. Add 4 more people for 10% off.")
+  ).toHaveCount(0)
+  await dialog.getByRole("button", { name: "Remove attendee 6" }).click()
   await next()
   await next()
   await expect(dialog.getByText("Regular rate", { exact: true })).toBeVisible()

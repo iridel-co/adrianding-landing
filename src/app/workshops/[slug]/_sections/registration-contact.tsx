@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { TableCell } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { FormField } from "@/app/_components/form-field"
 import type { FieldErrors, UseFormRegister } from "react-hook-form"
@@ -45,32 +46,50 @@ type Props =
     }
 
 export function RegistrationContact(props: Props) {
-  const controls = fields.map(({ field, key, label, ...input }) => (
-    <FormField
-      key={field}
-      label={label}
-      error={
-        "errors" in props
-          ? props.errors[field]?.message
-          : props.attendeeErrors?.[key]
-      }
-    >
-      {(control) => (
-        <Input
-          {...control}
-          {...input}
-          className="h-12 text-base"
-          {...("register" in props
-            ? props.register(field)
-            : {
-                value: props.person[key],
-                onChange: (event) =>
-                  props.update({ ...props.person, [key]: event.target.value }),
-              })}
-        />
-      )}
-    </FormField>
-  ))
+  const controls = fields.map(({ field, key, label, ...input }) => {
+    const attendee = "person" in props
+    const control = (
+      <FormField
+        key={field}
+        label={label}
+        labelClassName={attendee ? "sm:sr-only" : undefined}
+        error={
+          "errors" in props
+            ? props.errors[field]?.message
+            : props.attendeeErrors?.[key]
+        }
+      >
+        {(control) => (
+          <Input
+            {...control}
+            {...input}
+            className={attendee ? "h-10 min-w-0 text-base" : "h-12 text-base"}
+            {...("register" in props
+              ? props.register(field)
+              : {
+                  value: props.person[key],
+                  onChange: (event) =>
+                    props.update({
+                      ...props.person,
+                      [key]: event.target.value,
+                    }),
+                })}
+          />
+        )}
+      </FormField>
+    )
+    return attendee ? (
+      <TableCell
+        key={field}
+        role="cell"
+        className="block px-2 py-1 align-top sm:table-cell sm:py-2"
+      >
+        {control}
+      </TableCell>
+    ) : (
+      control
+    )
+  })
   return (
     <>
       {"onFillSample" in props && props.onFillSample && (

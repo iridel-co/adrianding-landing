@@ -7,12 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { PointPersonName } from "./point-person-name"
 import { AttendeeName } from "./attendee-name"
 import { cn } from "@/lib/utils"
 import type { Person } from "./group-booking-people"
@@ -20,7 +15,7 @@ import type { Person } from "./group-booking-people"
 export function RegistrationAttendees({ people }: { people: Person[] }) {
   const scrollable = people.length > 5
   const columns = scrollable
-    ? "grid grid-cols-[minmax(0,44%)_minmax(0,31%)_minmax(0,25%)] sm:grid-cols-[minmax(0,34%)_minmax(0,40%)_minmax(0,26%)]"
+    ? "grid grid-cols-[7%_minmax(0,40%)_minmax(0,30%)_minmax(0,23%)] sm:grid-cols-[7%_minmax(0,31%)_minmax(0,38%)_minmax(0,24%)]"
     : undefined
   return (
     <Table
@@ -39,11 +34,18 @@ export function RegistrationAttendees({ people }: { people: Person[] }) {
       >
         <TableRow role="row" className={columns}>
           <TableHead
+            scope="col"
+            aria-label="Participant number"
+            className="w-8 px-2"
+          >
+            #
+          </TableHead>
+          <TableHead
             role="columnheader"
             scope="col"
             className={cn(
               "px-1.5 text-xs sm:px-3 sm:text-sm",
-              !scrollable && "w-[44%] sm:w-[34%]"
+              !scrollable && "w-[40%] sm:w-[31%]"
             )}
           >
             Name
@@ -81,28 +83,16 @@ export function RegistrationAttendees({ people }: { people: Person[] }) {
           <TableRow key={index} role="row" className={columns}>
             <TableCell
               role="cell"
+              className="text-muted-foreground px-2 tabular-nums"
+            >
+              {index + 1}
+            </TableCell>
+            <TableCell
+              role="cell"
               className="px-1.5 font-medium [overflow-wrap:anywhere] whitespace-normal sm:px-3"
             >
               {index === 0 ? (
-                <span className="flex min-w-0 items-baseline gap-1 sm:gap-2">
-                  <AttendeeName name={person.name} />
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span
-                          tabIndex={0}
-                          className="bg-brand/10 text-brand focus-visible:ring-ring shrink-0 rounded-full px-1 py-0.5 text-[0.625rem] font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:outline-none sm:px-2 sm:text-xs"
-                        >
-                          Point person
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent side="top" className="z-[110] max-w-56">
-                        The point person receives the booking confirmation and
-                        payment instructions by email.
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </span>
+                <PointPersonName name={person.name} />
               ) : (
                 <AttendeeName name={person.name} />
               )}

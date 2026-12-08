@@ -18,6 +18,10 @@ authoritative quote.
 
 ### Group booking review and drafts
 
+The attendee step uses editable rows with the point person first. From six
+through nine selected seats, the form shows how many more reach the 10% tier
+when the session has enough seats.
+
 The Step 3 preview puts the point person and attendees in one contact table
 and reuses the workshop, schedule and venue review. Individual and group
 contact drafts are independent. Seven Chromium checks passed, including

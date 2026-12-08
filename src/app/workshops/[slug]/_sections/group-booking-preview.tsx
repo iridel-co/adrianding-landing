@@ -1,19 +1,13 @@
 "use client"
 
+import { Plus } from "lucide-react"
 import type { GroupPreviewPricing } from "./workshop-prices"
-import { Trash2 } from "lucide-react"
 import { useRef, useState } from "react"
 import { RegistrationReview } from "./registration-review"
 import { RegistrationAttendees } from "./registration-attendees"
 import { RegistrationScrollPane } from "./registration-scroll-pane"
 import { RegistrationFooter } from "./registration-footer"
-import { RegistrationContact } from "./registration-contact"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
+import { RegistrationAttendeeEditor } from "./registration-attendee-editor"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -53,7 +47,6 @@ export function GroupBookingPreview({
 }) {
   const [confirmed, setConfirmed] = useState(false)
   const [people, setPeople] = useState([blank])
-  const [open, setOpen] = useState("")
   const [showErrors, setShowErrors] = useState(false)
   const content = useRef<HTMLDivElement>(null)
   const [expired, setExpired] = useState(false)
@@ -93,7 +86,6 @@ export function GroupBookingPreview({
       return
     }
     setShowErrors(true)
-    setOpen(String(firstInvalid))
     requestAnimationFrame(() =>
       content.current
         ?.querySelector<HTMLElement>('[aria-invalid="true"]')
@@ -104,12 +96,21 @@ export function GroupBookingPreview({
   return (
     <div ref={content} className="flex min-h-0 flex-1 flex-col">
       {step === 1 && (
-        <div className="mb-3 shrink-0 space-y-2">
-          <p className="text-sm">
-            {count} {count === 1 ? "person" : "people"}, including the point
-            person
-            {count === seatsLeft && " · All available seats selected"}
-          </p>
+        <RegistrationScrollPane
+          className="space-y-4 pb-1"
+          data-slot="group-booking-content"
+        >
+          <RegistrationAttendeeEditor
+            contact={contact}
+            people={people.slice(1)}
+            errors={showErrors ? validation : []}
+            onUpdate={(index, person) => update(index + 1, person)}
+            onRemove={(index) =>
+              setPeople((current) =>
+                current.filter((_, position) => position !== index + 1)
+              )
+            }
+          />
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -118,11 +119,34 @@ export function GroupBookingPreview({
               disabled={count >= seatsLeft}
               onClick={() => {
                 setPeople([...people, blank])
-                setOpen(String(count - 1))
+                requestAnimationFrame(() =>
+                  content.current
+                    ?.querySelector<HTMLInputElement>(
+                      "tbody tr:last-child input"
+                    )
+                    ?.focus()
+                )
               }}
             >
-              Add another person
+              <Plus aria-hidden /> Add another person
             </Button>
+            {discount > 0 && (
+              <p
+                role="status"
+                className="text-muted-foreground self-center text-sm"
+              >
+                Your group saves <strong>{discount}%</strong>.
+                {count >= 6 && count < 10 && seatsLeft >= 10 && (
+                  <>
+                    {" "}
+                    Add {10 - count} more {count === 9 ? "person" : "people"}{" "}
+                    for <strong>10% off</strong>.
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
             {[5, 10].map((size) => (
               <Button
                 key={size}
@@ -132,59 +156,12 @@ export function GroupBookingPreview({
                 variant="outline"
                 onClick={() => {
                   setPeople([people[0], ...examples.slice(1, size)])
-                  setOpen("")
                 }}
               >
                 Load sample group of {size === 5 ? "five" : size}
               </Button>
             ))}
           </div>
-        </div>
-      )}
-      {step === 1 && (
-        <RegistrationScrollPane
-          className="space-y-4 pb-1"
-          data-slot="group-booking-content"
-        >
-          <Accordion
-            type="single"
-            collapsible
-            value={open}
-            onValueChange={setOpen}
-            className="w-full"
-          >
-            {people.slice(1).map((person, index) => (
-              <AccordionItem
-                key={index}
-                value={String(index)}
-                className="border-border/70"
-              >
-                <AccordionTrigger className="py-3 text-[1.0625rem]">
-                  {person.name || `Attendee ${index + 2}`}
-                </AccordionTrigger>
-                <AccordionContent className="space-y-3">
-                  <RegistrationContact
-                    person={person}
-                    attendeeErrors={showErrors ? validation[index] : undefined}
-                    update={(entry) => update(index + 1, entry)}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setPeople(
-                        people.filter((_, position) => position !== index + 1)
-                      )
-                      setOpen("")
-                    }}
-                  >
-                    <Trash2 aria-hidden />
-                    Remove attendee
-                  </Button>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
         </RegistrationScrollPane>
       )}
       {step === 2 && !confirmed && (
