@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test"
-import { chooseSelect } from "./helpers/form-data"
 
 test.describe("no-send workshop preview", () => {
   test.skip(
@@ -58,9 +57,18 @@ test.describe("no-send workshop preview", () => {
         .click()
       const form = page.getByRole("dialog", { name: "Reserve your seat" })
       if (group) await form.getByText("Group booking", { exact: true }).click()
-      await form.locator('input[name="fullName"]').fill("Juan Dela Cruz")
-      await form.locator('input[name="email"]').fill("juan@example.test")
-      await form.locator('input[name="phone"]').fill("09175550148")
+      await form
+        .getByRole("button", { name: "Fill sample client details" })
+        .click()
+      await expect(form.locator('input[name="fullName"]')).toHaveValue(
+        "Alex Reyes"
+      )
+      await expect(form.locator('input[name="email"]')).toHaveValue(
+        "alex@example.test"
+      )
+      await expect(form.locator('input[name="phone"]')).toHaveValue(
+        "09171234567"
+      )
       const next = () =>
         form
           .getByRole("button", { name: "Continue", exact: true })
@@ -71,9 +79,6 @@ test.describe("no-send workshop preview", () => {
           .getByRole("button", { name: "Load sample group of five" })
           .click()
         await next()
-      } else {
-        await form.locator('input[name="occupation"]').fill("Insurance advisor")
-        await chooseSelect(form, "Salary range (required)", "₱50,000 – ₱80,000")
       }
       await next()
       if (!group) await form.getByRole("checkbox").check()

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FormField } from "@/app/_components/form-field"
 import type { FieldErrors, UseFormRegister } from "react-hook-form"
@@ -32,7 +33,11 @@ const fields = [
 ] as const
 
 type Props =
-  | { register: UseFormRegister<FormValues>; errors: FieldErrors<FormValues> }
+  | {
+      register: UseFormRegister<FormValues>
+      errors: FieldErrors<FormValues>
+      onFillSample?: () => void
+    }
   | {
       person: Person
       update: (person: Person) => void
@@ -40,7 +45,7 @@ type Props =
     }
 
 export function RegistrationContact(props: Props) {
-  return fields.map(({ field, key, label, ...input }) => (
+  const controls = fields.map(({ field, key, label, ...input }) => (
     <FormField
       key={field}
       label={label}
@@ -66,4 +71,19 @@ export function RegistrationContact(props: Props) {
       )}
     </FormField>
   ))
+  return (
+    <>
+      {"onFillSample" in props && props.onFillSample && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={props.onFillSample}
+        >
+          Fill sample client details
+        </Button>
+      )}
+      {controls}
+    </>
+  )
 }

@@ -11,6 +11,7 @@ import { Turnstile } from "@/app/_components/turnstile"
 import { saveReceipt } from "@/app/_lib/handoff"
 import { registrationAcceptedSchema } from "@/lib/registration"
 import type { IntakeConfig } from "@/lib/intake"
+import { sampleClientDetails } from "./sample-client-details"
 import { sampleRegistrationReceipt } from "./sample-registration-receipt"
 import { RegistrationConsent } from "./registration-consent"
 import { RegistrationDetails } from "./registration-details"
@@ -50,18 +51,19 @@ type Props = {
   groupPreview?: GroupPreviewPricing
 }
 
-export function RegistrationForm({
-  slug,
-  price,
-  workshopSessionId,
-  intake,
-  workshopTitle,
-  schedule,
-  venue,
-  availability,
-  phone,
-  groupPreview,
-}: Props) {
+export function RegistrationForm(props: Props) {
+  const {
+    slug,
+    price,
+    workshopSessionId,
+    intake,
+    workshopTitle,
+    schedule,
+    venue,
+    availability,
+    phone,
+    groupPreview,
+  } = props
   const [group, setGroup] = useState(false)
   const consentId = useId()
   const draftKey = workshopSessionId ?? slug
@@ -155,24 +157,8 @@ export function RegistrationForm({
     focusInvalidStep(fieldErrors, STEPS, goTo, setFocus)
 
   const previewReceipt =
-    groupPreview?.sampleConfirmation && !enabled && availability.canRegister && workshopSessionId
-      ? (
-          contact: { name: string; email: string; phone: string },
-          total: string,
-          groupSize?: number
-        ) =>
-          router.push(
-            sampleRegistrationReceipt(
-              slug,
-              workshopSessionId,
-              workshopTitle,
-              schedule,
-              venue,
-              total,
-              contact,
-              groupSize
-            )
-          )
+    groupPreview?.sampleConfirmation && !enabled && availability.canRegister
+      ? sampleRegistrationReceipt(props, router.push)
       : undefined
 
   const onSubmit = async (values: FormValues) => {
@@ -290,7 +276,15 @@ export function RegistrationForm({
                 {groupPreview && (
                   <BookingType group={group} onChange={changeBookingType} />
                 )}
-                <RegistrationContact register={register} errors={errors} />
+                <RegistrationContact
+                  register={register}
+                  errors={errors}
+                  onFillSample={
+                    previewReceipt
+                      ? () => reset(sampleClientDetails)
+                      : undefined
+                  }
+                />
               </>
             )}
 

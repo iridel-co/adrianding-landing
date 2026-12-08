@@ -65,6 +65,9 @@ test("Workshop form labels, errors and overlapping Continue activations", async 
   await expect(
     form.getByRole("heading", { name: /Step 1 of 3/ })
   ).not.toBeFocused()
+  await expect(
+    form.getByRole("button", { name: "Fill sample client details" })
+  ).toHaveCount(0)
   const name = form.getByLabel("Full name", { exact: true })
   await name.press("Enter")
   await expect(name).toBeFocused()
