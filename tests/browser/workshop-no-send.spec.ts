@@ -7,6 +7,37 @@ test.describe("no-send workshop preview", () => {
     "Preview flag required"
   )
 
+  test("catalogue lists sample workshops with active and ended offers", async ({
+    page,
+  }) => {
+    await page.goto("/workshops")
+    for (const state of ["open", "ended"]) {
+      const path = "/workshops/sample-early-bird-" + state
+      await expect(page.locator('a[href="' + path + '"]').first()).toBeVisible()
+      await page.goto(path)
+      const heading = page.getByRole("heading", { name: /Sample Workshop/ })
+      await expect(heading).toBeVisible()
+      if (state === "open") {
+        await expect(page.getByText(/^Ends in /)).toBeVisible()
+      } else {
+        await expect(
+          page.getByText("Early Bird · Ended", { exact: true })
+        ).toBeVisible()
+        await expect(
+          page.locator(".line-through").filter({ hasText: "₱5,500" }).first()
+        ).toBeVisible()
+      }
+      await page
+        .locator("#workshop-registration-card")
+        .getByRole("button", { name: "Reserve your seat" })
+        .click()
+      await expect(
+        page.getByRole("radio", { name: "Group booking" })
+      ).toBeAttached()
+      await page.goto("/workshops")
+    }
+  })
+
   for (const group of [false, true]) {
     test(`completes a sample ${group ? "group" : "individual"} booking`, async ({
       page,

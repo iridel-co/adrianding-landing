@@ -5,6 +5,8 @@
 Set `DISABLE_BOOKING_SUBMISSIONS=true` in the branch preview to test
 individual and group bookings with CMS content and no Portal submissions.
 The workshop confirmation identifies sample bookings and omits payment details.
+The workshop catalogue also shows two sample sessions without CMS records,
+one with Early Bird active and one with Early Bird ended.
 
 The local fixture launcher enables group booking from every registerable
 workshop detail without a query parameter. The preview uses the selected

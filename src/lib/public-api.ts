@@ -3,6 +3,7 @@ import "server-only"
 import { cache } from "react"
 import { notFound } from "next/navigation"
 import { z } from "zod"
+import { sampleWorkshops } from "./sample-workshops"
 import {
   publicClientsSchema,
   publicFaqsSchema,
@@ -47,7 +48,14 @@ export const getPublicFaqs = cache(() => read("faqs", publicFaqsSchema))
 export const getPublicWorkshops = cache(() =>
   read("workshops", publicWorkshopsSchema)
 )
+export const getWorkshopCatalogue = cache(async () => [
+  ...sampleWorkshops().map(({ card }) => card),
+  ...(await getPublicWorkshops()),
+])
+
 export const getPublicWorkshop = cache(async (slug: string) => {
+  const sample = sampleWorkshops().find(({ detail }) => detail.slug === slug)
+  if (sample) return sample.detail
   try {
     return await read(
       `workshops/${encodeURIComponent(slug)}`,
