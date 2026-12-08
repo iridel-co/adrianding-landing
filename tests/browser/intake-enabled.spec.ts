@@ -235,15 +235,9 @@ test.describe("@policy local enabled intake", () => {
         await form
           .getByRole("button", { name: "Back", exact: true })
           .press("Enter")
-        await form
-          .getByRole("button", { name: "Back", exact: true })
-          .press("Enter")
         await expect(form.locator('input[name="occupation"]')).toHaveValue(
           "Insurance advisor"
         )
-        await form
-          .getByRole("button", { name: "Continue", exact: true })
-          .click()
         await form
           .getByRole("button", { name: "Continue", exact: true })
           .click()
