@@ -37,7 +37,15 @@ export function SelectionTile({
   describedBy?: string
 }) {
   return (
-    <label className={cn(TILE_BASE, checked ? TILE_ON : TILE_OFF)}>
+    <label
+      className={cn(
+        TILE_BASE,
+        checked ? TILE_ON : TILE_OFF,
+        checked &&
+          type === "radio" &&
+          "hover:border-brand hover:bg-brand hover:shadow-brand/35"
+      )}
+    >
       <input
         type={type}
         name={name}

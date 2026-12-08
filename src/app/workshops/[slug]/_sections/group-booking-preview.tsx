@@ -82,7 +82,7 @@ export function GroupBookingPreview({
       (errors) => Object.keys(errors).length > 0
     )
     if (firstInvalid === -1) {
-      setStep(2)
+      setStep(3)
       return
     }
     setShowErrors(true)
@@ -95,23 +95,9 @@ export function GroupBookingPreview({
 
   return (
     <div ref={content} className="flex min-h-0 flex-1 flex-col">
-      {step === 1 && (
-        <RegistrationScrollPane
-          className="space-y-4 pb-1"
-          data-slot="group-booking-content"
-        >
-          <RegistrationAttendeeEditor
-            contact={contact}
-            people={people.slice(1)}
-            errors={showErrors ? validation : []}
-            onUpdate={(index, person) => update(index + 1, person)}
-            onRemove={(index) =>
-              setPeople((current) =>
-                current.filter((_, position) => position !== index + 1)
-              )
-            }
-          />
-          <div className="flex flex-wrap gap-2">
+      {step === 2 && (
+        <>
+          <div className="mb-3 flex shrink-0 flex-wrap gap-2">
             <Button
               type="button"
               size="sm"
@@ -131,10 +117,7 @@ export function GroupBookingPreview({
               <Plus aria-hidden /> Add another person
             </Button>
             {discount > 0 && (
-              <p
-                role="status"
-                className="text-muted-foreground self-center text-sm"
-              >
+              <p role="status" className="text-brand self-center text-sm">
                 Your group saves <strong>{discount}%</strong>.
                 {count >= 6 && count < 10 && seatsLeft >= 10 && (
                   <>
@@ -146,98 +129,115 @@ export function GroupBookingPreview({
               </p>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
-            {[5, 10].map((size) => (
-              <Button
-                key={size}
-                disabled={size > seatsLeft}
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setPeople([people[0], ...examples.slice(1, size)])
-                }}
-              >
-                Load sample group of {size === 5 ? "five" : size}
-              </Button>
-            ))}
-          </div>
-        </RegistrationScrollPane>
-      )}
-      {step === 2 && !confirmed && (
-        <RegistrationScrollPane
-          className="space-y-4 pb-1"
-          data-slot="group-booking-content"
-        >
-          <h3 className="text-lg font-semibold">Review your booking</h3>
-          <RegistrationReview
-            workshopTitle={title}
-            schedule={schedule}
-            venue={venue}
-          />
-          <RegistrationAttendees people={[contact, ...people.slice(1)]} />
-        </RegistrationScrollPane>
+          <RegistrationScrollPane
+            className="space-y-4 pb-1"
+            data-slot="group-booking-content"
+          >
+            <RegistrationAttendeeEditor
+              contact={contact}
+              people={people.slice(1)}
+              errors={showErrors ? validation : []}
+              onUpdate={(index, person) => update(index + 1, person)}
+              onRemove={(index) =>
+                setPeople((current) =>
+                  current.filter((_, position) => position !== index + 1)
+                )
+              }
+            />
+            <div className="flex flex-wrap gap-2">
+              {[5, 10].map((size) => (
+                <Button
+                  key={size}
+                  disabled={size > seatsLeft}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setPeople([people[0], ...examples.slice(1, size)])
+                  }}
+                >
+                  Load sample group of {size === 5 ? "five" : size}
+                </Button>
+              ))}
+            </div>
+          </RegistrationScrollPane>
+        </>
       )}
       {step === 3 && !confirmed && (
-        <RegistrationScrollPane
-          className="space-y-4 pb-1"
+        <div
+          className="flex min-h-0 flex-col gap-3 pb-1"
           data-slot="group-booking-content"
         >
-          <dl className="border-border/60 bg-muted/30 space-y-3 rounded-xl border p-4">
-            <div className="flex flex-wrap justify-between gap-2 text-sm">
-              <dt>{earlyBird ? "Early Bird rate" : "Regular rate"}</dt>
-              <dd className="tabular-nums">
-                {currency.format(rate / 100)} × {count} people
-              </dd>
-            </div>
-            <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t pt-3 font-semibold">
-              <dt className="flex flex-wrap items-center gap-2">
-                <span>Booking total</span>
-                {discount > 0 && (
-                  <span className="bg-brand/10 text-brand rounded-full px-2 py-0.5 text-xs">
-                    {discount}% off
-                  </span>
-                )}
-              </dt>
-              <dd className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
-                {discount > 0 && (
-                  <s className="text-muted-foreground text-sm font-normal">
-                    {currency.format(subtotal / 100)}
-                  </s>
-                )}
-                <span className="text-brand">{total}</span>
-              </dd>
-            </div>
-          </dl>
-          {earlyBird && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setExpired(true)
-                setShowExpiry(true)
-              }}
-            >
-              Simulate Early Bird ending
-            </Button>
-          )}
-        </RegistrationScrollPane>
+          <RegistrationAttendees
+            people={[contact, ...people.slice(1)]}
+            footer={
+              earlyBird && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-6 shrink-0 self-start"
+                  onClick={() => {
+                    setExpired(true)
+                    setShowExpiry(true)
+                  }}
+                >
+                  Simulate Early Bird ending
+                </Button>
+              )
+            }
+          />
+          <div className="shrink-0 [&>dl]:grid-cols-2 [&>dl]:gap-x-2 [&>dl]:gap-y-2 [&>dl]:p-3 [&>dl>div]:gap-2 [&>dl>div:first-child]:col-span-2">
+            <RegistrationReview
+              workshopTitle={title}
+              schedule={schedule}
+              venue={venue}
+            />
+          </div>
+        </div>
       )}
-      {step > 0 && !confirmed && (
+      {step >= 2 && !confirmed && (
         <div className="shrink-0">
-          {step === 1 && count < 2 && (
+          {step === 2 && count < 2 && (
             <p role="status" className="text-muted-foreground mt-2 text-xs">
               Add at least one attendee to continue.
             </p>
           )}
+          {step === 3 && (
+            <dl className="border-border/60 bg-muted/30 my-2 space-y-1 rounded-xl border px-3 py-2">
+              <div className="flex flex-wrap justify-between gap-2 text-sm">
+                <dt>{earlyBird ? "Early Bird rate" : "Regular rate"}</dt>
+                <dd className="tabular-nums">
+                  {currency.format(rate / 100)} × {count} people
+                </dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-2 border-t pt-1 font-semibold">
+                <dt className="flex flex-wrap items-center gap-2">
+                  <span>Booking total</span>
+                  {discount > 0 && (
+                    <span className="bg-brand/10 text-brand rounded-full px-2 py-0.5 text-xs">
+                      {discount}% off
+                    </span>
+                  )}
+                </dt>
+                <dd className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                  {discount > 0 && (
+                    <s className="text-muted-foreground text-sm font-normal">
+                      {currency.format(subtotal / 100)}
+                    </s>
+                  )}
+                  <span className="text-brand">{total}</span>
+                </dd>
+              </div>
+            </dl>
+          )}
           <RegistrationFooter
             phone={phone}
             final={step === 3}
-            disabled={step === 1 && (count < 2 || count > seatsLeft)}
+            disabled={step === 2 && (count < 2 || count > seatsLeft)}
             onBack={() => setStep(step - 1)}
             onAction={() => {
-              if (step === 1) continueToReview()
-              else if (step === 2) setStep(3)
+              if (step === 2) continueToReview()
               else if (onPreviewConfirm) onPreviewConfirm(contact, total, count)
               else setConfirmed(true)
             }}

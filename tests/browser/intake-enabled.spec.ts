@@ -151,7 +151,7 @@ test.describe("@policy local enabled intake", () => {
     await expect(
       form.getByRole("button", { name: "Finish", exact: true })
     ).toBeEnabled()
-    await form.getByRole("button", { name: "Back", exact: true }).click()
+    await form.getByRole("button", { name: "Back", exact: true }).press("Enter")
     await expect(form.locator('input[name="occupation"]')).toHaveValue(
       "Insurance advisor"
     )
@@ -232,10 +232,18 @@ test.describe("@policy local enabled intake", () => {
           "You need to agree to continue."
         )
         expect(posted).toHaveLength(0)
-        await form.getByRole("button", { name: "Back", exact: true }).click()
+        await form
+          .getByRole("button", { name: "Back", exact: true })
+          .press("Enter")
+        await form
+          .getByRole("button", { name: "Back", exact: true })
+          .press("Enter")
         await expect(form.locator('input[name="occupation"]')).toHaveValue(
           "Insurance advisor"
         )
+        await form
+          .getByRole("button", { name: "Continue", exact: true })
+          .click()
         await form
           .getByRole("button", { name: "Continue", exact: true })
           .click()

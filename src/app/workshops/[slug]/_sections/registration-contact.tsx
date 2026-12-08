@@ -63,7 +63,11 @@ export function RegistrationContact(props: Props) {
           <Input
             {...control}
             {...input}
-            className={attendee ? "h-10 min-w-0 text-base" : "h-12 text-base"}
+            className={
+              attendee
+                ? "border-input/70 h-10 min-w-0 text-base shadow-none"
+                : "h-12 text-base"
+            }
             {...("register" in props
               ? props.register(field)
               : {

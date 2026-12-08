@@ -74,13 +74,20 @@ test.describe("no-send workshop preview", () => {
           .getByRole("button", { name: "Continue", exact: true })
           .press("Enter")
       await next()
+      await form
+        .getByLabel("Occupation / role (optional)", { exact: true })
+        .clear()
+      await form.getByLabel("City (optional)", { exact: true }).clear()
+      await expect(
+        form.getByRole("combobox", { name: /Salary range/ })
+      ).toHaveCount(group ? 0 : 1)
+      await next()
       if (group) {
         await form
           .getByRole("button", { name: "Load sample group of five" })
           .click()
         await next()
       }
-      await next()
       if (!group) await form.getByRole("checkbox").check()
       await form.getByRole("button", { name: "Finish", exact: true }).click()
       await expect(

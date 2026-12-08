@@ -5,17 +5,20 @@ import {
   UserRound,
   Mail,
   Phone,
+  Tag,
 } from "lucide-react"
 import { ReviewDetails } from "@/app/_components/review-details"
 import type { FormValues } from "./registration-model"
 
 export function RegistrationReview({
   values,
+  price,
   workshopTitle,
   schedule,
   venue,
 }: {
   values?: <K extends keyof FormValues>(key: K) => FormValues[K]
+  price?: string
   workshopTitle: string
   schedule: string
   venue: string
@@ -23,14 +26,6 @@ export function RegistrationReview({
   return (
     <ReviewDetails
       items={[
-        {
-          label: "Workshop",
-          value: workshopTitle,
-          icon: BookOpen,
-          emphasis: true,
-        },
-        { label: "Schedule", value: schedule, icon: CalendarDays },
-        { label: "Venue", value: venue, icon: MapPin },
         ...(values
           ? [
               {
@@ -46,6 +41,15 @@ export function RegistrationReview({
               },
             ]
           : []),
+        {
+          label: "Workshop",
+          value: workshopTitle,
+          icon: BookOpen,
+          emphasis: true,
+        },
+        { label: "Schedule", value: schedule, icon: CalendarDays },
+        { label: "Venue", value: venue, icon: MapPin },
+        ...(price ? [{ label: "Rate", value: price, icon: Tag }] : []),
       ]}
     />
   )

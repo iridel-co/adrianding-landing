@@ -18,6 +18,10 @@ authoritative quote.
 
 ### Group booking review and drafts
 
+Both booking types share contact and details steps, with salary range shown
+only for individuals. Groups add attendees in Step 3. The final group step
+shows the attendee list, workshop details, and price together.
+
 The attendee step uses editable rows with the point person first. From six
 through nine selected seats, the form shows how many more reach the 10% tier
 when the session has enough seats.

@@ -25,7 +25,16 @@ export const registrationAnswersSchema = corporateInquiryFieldsSchema
         const digits = value.replace(/\D/g, "").length
         return digits >= 7 && digits <= 15
       }, "Enter a valid mobile number."),
-    occupation: z.string().trim().min(2, "Tell us what you do.").max(200),
+    occupation: z
+      .string()
+      .trim()
+      .pipe(
+        z.union([
+          z.literal(""),
+          z.string().min(2, "Tell us what you do.").max(200),
+        ])
+      )
+      .optional(),
     salaryRange: z.string().trim().min(1, "Select a range.").max(100),
     city: z.string().trim().max(200).optional(),
   })

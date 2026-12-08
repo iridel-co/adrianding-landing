@@ -23,6 +23,8 @@ import { useForm, type FieldErrors } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   GROUP_STEP_TITLES,
+  individualWorkshopPrice,
+  registrationFields,
   schema,
   STEPS,
   type FormValues,
@@ -40,7 +42,7 @@ import { RegistrationProgress } from "./registration-progress"
 
 type Props = {
   slug: string
-  price: string
+  price: Parameters<typeof individualWorkshopPrice>[0]
   workshopSessionId?: string
   intake?: IntakeConfig
   workshopTitle: string
@@ -54,7 +56,6 @@ type Props = {
 export function RegistrationForm(props: Props) {
   const {
     slug,
-    price,
     workshopSessionId,
     intake,
     workshopTitle,
@@ -64,6 +65,7 @@ export function RegistrationForm(props: Props) {
     phone,
     groupPreview,
   } = props
+  const price = individualWorkshopPrice(props.price)
   const [group, setGroup] = useState(false)
   const consentId = useId()
   const draftKey = workshopSessionId ?? slug
@@ -91,7 +93,7 @@ export function RegistrationForm(props: Props) {
     goTo,
   } = useStepNavigation(stepTitles.length, submitting)
   const step = locked && attempt.answers ? STEPS.length - 1 : navigationStep
-  const showingGroup = group && step > 0
+  const showingGroup = group && step >= 2
   const paneRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const previousStep = useRef(step)
@@ -144,7 +146,7 @@ export function RegistrationForm(props: Props) {
 
   const next = () =>
     advance((captured) =>
-      trigger(STEPS[captured].fields, { shouldFocus: true })
+      trigger(registrationFields(captured, group), { shouldFocus: true })
     )
 
   const changeBookingType = (nextGroup: boolean) => {
@@ -214,13 +216,9 @@ export function RegistrationForm(props: Props) {
       className="flex min-h-0 min-w-0 flex-col"
       noValidate
       onSubmit={(event) => {
-        if (group && step > 0) {
+        if (showingGroup || step < STEPS.length - 1) {
           event.preventDefault()
-          return
-        }
-        if (step < STEPS.length - 1) {
-          event.preventDefault()
-          void next()
+          if (!showingGroup) void next()
           return
         }
         void handleSubmit(onSubmit, onInvalid)(event)
@@ -291,6 +289,7 @@ export function RegistrationForm(props: Props) {
             {step === 1 && (
               <RegistrationDetails
                 register={register}
+                group={group}
                 formControl={formControl}
                 errors={errors}
                 disabled={locked || submitting}
@@ -301,6 +300,7 @@ export function RegistrationForm(props: Props) {
               <>
                 <RegistrationReview
                   values={getValues}
+                  price={price}
                   workshopTitle={workshopTitle}
                   schedule={schedule}
                   venue={venue}

@@ -94,7 +94,7 @@ export function RegistrationAttendeeEditor({
           <TableRow
             role="row"
             key={index}
-            className="grid px-2 py-2 sm:table-row sm:p-0"
+            className="grid px-2 py-2 focus-within:ring-0 sm:table-row sm:p-0"
           >
             <TableCell
               role="cell"
