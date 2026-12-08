@@ -137,9 +137,14 @@ export function cmsReply(url, localPreview = false) {
   }
   const catalogue = localPreview
     ? [
-        { ...workshops[0], nextSession: sampleSession },
+        {
+          ...workshops[0],
+          title: "No Birdie",
+          nextSession: sampleSession,
+        },
         {
           ...workshops[1],
+          title: "Early Birdie",
           nextSession: {
             ...sampleSession,
             id: "12345678-abcd-4000-8000-123456789abf",

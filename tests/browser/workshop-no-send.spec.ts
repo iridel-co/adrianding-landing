@@ -15,7 +15,10 @@ test.describe("no-send workshop preview", () => {
       const path = "/workshops/sample-early-bird-" + state
       await expect(page.locator('a[href="' + path + '"]').first()).toBeVisible()
       await page.goto(path)
-      const heading = page.getByRole("heading", { name: /Sample Workshop/ })
+      const heading = page.getByRole("heading", {
+        name: state === "open" ? "Early Birdie" : "No Birdie",
+        exact: true,
+      })
       await expect(heading).toBeVisible()
       if (state === "open") {
         await expect(page.getByText(/^Ends in /)).toBeVisible()

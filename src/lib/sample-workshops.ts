@@ -10,13 +10,13 @@ import { workshopSubmissionsDisabled } from "./workshop-booking-preview"
 const examples = [
   {
     slug: "sample-early-bird-open",
-    title: "Sample Workshop · Early Bird Open",
+    title: "Early Birdie",
     id: "4ce39255-b154-4e33-81ea-a8a4041eeb01",
     endsInDays: 7,
   },
   {
     slug: "sample-early-bird-ended",
-    title: "Sample Workshop · Early Bird Ended",
+    title: "No Birdie",
     id: "4ce39255-b154-4e33-81ea-a8a4041eeb02",
     endsInDays: -1,
   },
