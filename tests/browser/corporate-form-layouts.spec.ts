@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { fillInquiry, chooseSelect, chooseDate } from "./helpers/form-data"
+import { fillInquiry, chooseDate } from "./helpers/form-data"
 
 for (const width of [360, 768]) {
   test(`@layout Corporate inquiry preview remains editable without submitting at ${width}px`, async ({
@@ -27,9 +27,22 @@ for (const width of [360, 768]) {
       ).toBeFocused()
     }
     await expect(
-      form.getByLabel("Preferred programme", { exact: true })
-    ).toHaveText("Leadership Training & Development")
-    await chooseSelect(form, "Preferred programme", "CMS Program 2")
+      form.getByRole("checkbox", {
+        name: "Leadership Training & Development",
+        exact: true,
+      })
+    ).toBeChecked()
+    await form
+      .getByRole("checkbox", { name: "CMS Program 2", exact: true })
+      .locator("..")
+      .click()
+    await form
+      .getByRole("checkbox", {
+        name: "Leadership Training & Development",
+        exact: true,
+      })
+      .locator("..")
+      .click()
     await chooseDate(form, "From", "2026-11-13")
     await forward.click()
     await expect(
@@ -67,8 +80,8 @@ for (const width of [360, 768]) {
     ).toBeNull()
     await form.getByRole("button", { name: "Back", exact: true }).click()
     await expect(
-      form.getByLabel("Preferred programme", { exact: true })
-    ).toHaveText("CMS Program 2")
+      form.getByRole("checkbox", { name: "CMS Program 2", exact: true })
+    ).toBeChecked()
   })
 }
 
@@ -110,7 +123,7 @@ test("Form dropdowns preserve the sticky header and scroll position", async ({
   await next.press("Enter")
   await expect(form.getByRole("heading", { name: /Step 3 of 4/ })).toBeFocused()
   const header = page.locator("header").first()
-  for (const label of ["Preferred programme", "Number of attendees"]) {
+  for (const label of ["Number of attendees"]) {
     const trigger = form.getByRole("combobox", { name: label, exact: true })
     await trigger.scrollIntoViewIfNeeded()
     const scrollY = await page.evaluate(() => window.scrollY)
@@ -134,8 +147,11 @@ test("Form dropdowns preserve the sticky header and scroll position", async ({
   }
   await next.press("Enter")
   await expect(
-    form.getByRole("combobox", { name: "Preferred programme", exact: true })
-  ).toHaveAccessibleDescription("Pick the closest programme.")
+    form.getByRole("checkbox", {
+      name: "Leadership Training & Development",
+      exact: true,
+    })
+  ).toHaveAccessibleDescription(/Select at least one programme/)
 })
 
 test("Corporate form labels, errors and overlapping Continue activations", async ({
@@ -168,8 +184,11 @@ test("Corporate form labels, errors and overlapping Continue activations", async
   await expect(form.getByRole("heading", { name: /Step 2 of 4/ })).toBeVisible()
   await forward.click()
   await expect(
-    form.getByLabel("Preferred programme", { exact: true })
-  ).toHaveText("Leadership Training & Development")
+    form.getByRole("checkbox", {
+      name: "Leadership Training & Development",
+      exact: true,
+    })
+  ).toBeChecked()
   await expect
     .poll(() =>
       form.evaluate((element) => {

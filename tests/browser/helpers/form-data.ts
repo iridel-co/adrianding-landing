@@ -84,11 +84,16 @@ export async function fillInquiry(form: Locator) {
     .locator('input[name="role"]')
     .fill("Head of Learning & Development")
   await next(form, 3, 4)
-  await chooseSelect(
-    form,
-    "Preferred programme",
-    "Leadership Training & Development"
-  )
+  const programmes = form.getByRole("group", { name: "Signature programmes" })
+  const selected = programmes.getByRole("checkbox", { checked: true })
+  while (await selected.count()) await selected.first().locator("..").click()
+  await programmes
+    .getByRole("checkbox", {
+      name: "Leadership Training & Development",
+      exact: true,
+    })
+    .locator("..")
+    .click()
   await form
     .getByRole("checkbox", { name: "CMS Program 1", exact: true })
     .locator("..")

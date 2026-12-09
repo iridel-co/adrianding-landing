@@ -1,4 +1,5 @@
 import { Check, type LucideIcon } from "lucide-react"
+import type { Ref } from "react"
 import { cn } from "@/lib/utils"
 
 // "Also interested in" tiles (2026-09-24). Selected = filled brand + white
@@ -27,6 +28,8 @@ export function SelectionTile({
   type = "checkbox",
   name,
   describedBy,
+  inputRef,
+  invalid,
 }: {
   title: string
   icon: LucideIcon
@@ -35,6 +38,8 @@ export function SelectionTile({
   type?: "checkbox" | "radio"
   name?: string
   describedBy?: string
+  inputRef?: Ref<HTMLInputElement>
+  invalid?: boolean
 }) {
   return (
     <label
@@ -47,6 +52,8 @@ export function SelectionTile({
       )}
     >
       <input
+        ref={inputRef}
+        aria-invalid={invalid || undefined}
         type={type}
         name={name}
         className="sr-only"

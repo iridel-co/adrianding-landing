@@ -38,6 +38,9 @@ controls span the form. The inquiry review puts contact and company details
 first and separates the training request with a divider in the existing card.
 The public page lists training durations in ascending order and uses the
 formal two-hour Pocket duration. Desktop and mobile Chromium checks passed.
+The inquiry uses one Signature programmes checklist. It sends the first
+selection as the preferred programme and the rest as additional interests.
+Local form-layout and intake browser checks passed.
 
 ### Shared registration controls
 

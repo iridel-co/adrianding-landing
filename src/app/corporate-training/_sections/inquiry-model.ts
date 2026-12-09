@@ -14,9 +14,9 @@ export const ATTENDEE_BANDS = [
 
 export const schema = corporateInquiryFieldsSchema.extend({
   program: z
-    .string({ error: "Pick the closest programme." })
+    .string({ error: "Select at least one programme." })
     .trim()
-    .min(1, "Pick the closest programme.")
+    .min(1, "Select at least one programme.")
     .max(200),
   attendees: z.enum(ATTENDEE_BANDS, { message: "Roughly how many people?" }),
   targetDate: z
@@ -70,3 +70,19 @@ export const STEPS: { title: string; fields: (keyof FormValues)[] }[] = [
   },
   { title: "Confirm", fields: ["consent"] },
 ]
+
+export function toggleSignatureProgramme(
+  primary: string,
+  extra: string[],
+  slug: string
+) {
+  if (slug === UNSURE_PROGRAM)
+    return { primary: primary === slug ? "" : slug, extra: [] }
+  const selected = [primary, ...extra].filter(
+    (value) => value && value !== UNSURE_PROGRAM
+  )
+  const [nextPrimary = "", ...nextExtra] = selected.includes(slug)
+    ? selected.filter((value) => value !== slug)
+    : [...selected, slug]
+  return { primary: nextPrimary, extra: nextExtra }
+}

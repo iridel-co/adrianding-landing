@@ -20,6 +20,7 @@ import { useForm, type FieldErrors } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   UNSURE_PROGRAM,
+  toggleSignatureProgramme,
   ATTENDEE_BANDS,
   createSchema,
   STEPS,
@@ -144,12 +145,13 @@ export function CorporateInquiryForm({
     })
   }, [answers, programs, reset])
 
-  const toggleAlso = (title: string) => {
-    setValue(
-      "alsoInterested",
-      also.includes(title) ? also.filter((t) => t !== title) : [...also, title],
-      { shouldDirty: true }
-    )
+  const toggleAlso = (slug: string) => {
+    const selected = toggleSignatureProgramme(primary, also, slug)
+    setValue("program", selected.primary, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue("alsoInterested", selected.extra, { shouldDirty: true })
   }
 
   const applyProgram = (key: string, focus: boolean) => {
@@ -213,8 +215,6 @@ export function CorporateInquiryForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [primary])
 
-  // If the visitor changes the select away from the prefilled programme by
-  // hand, the confirmation line is no longer accurate — drop it.
   useEffect(() => {
     if (prefilled && primary !== prefilled) setPrefilled(null)
   }, [primary, prefilled])

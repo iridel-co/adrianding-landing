@@ -10,13 +10,9 @@ import type { PublicProgram } from "@/lib/public-content"
 import { FormField as Field } from "@/app/_components/form-field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { AlsoInterested } from "./also-interested"
+import { SignatureProgrammes } from "./signature-programmes"
 import { InquiryDatePicker } from "./inquiry-date-picker"
-import {
-  ATTENDEE_BANDS,
-  UNSURE_PROGRAM,
-  type FormValues,
-} from "./inquiry-model"
+import { ATTENDEE_BANDS, type FormValues } from "./inquiry-model"
 
 type Props = Pick<UseFormReturn<FormValues>, "control" | "register"> & {
   programs: Pick<PublicProgram, "slug" | "title">[]
@@ -47,34 +43,19 @@ export function InquiryScheduleFields({
 }: Props) {
   return (
     <>
-      <Field label="Preferred programme" error={errors.program?.message}>
-        {(input) => (
-          <Controller
-            name="program"
-            control={control}
-            render={({ field }) => (
-              <FormSelect
-                {...input}
-                ref={field.ref}
-                name={field.name}
-                value={field.value}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                placeholder="Select a programme"
-                options={[
-                  { value: UNSURE_PROGRAM, label: UNSURE_PROGRAM },
-                  ...programs.map((p) => ({ value: p.slug, label: p.title })),
-                ]}
-              />
-            )}
+      <Controller
+        name="program"
+        control={control}
+        render={({ field }) => (
+          <SignatureProgrammes
+            programs={programs}
+            primary={primary}
+            selected={also}
+            onToggle={toggleAlso}
+            error={errors.program?.message}
+            inputRef={field.ref}
           />
         )}
-      </Field>
-      <AlsoInterested
-        programs={programs}
-        primary={primary}
-        selected={also}
-        onToggle={toggleAlso}
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Number of attendees" error={errors.attendees?.message}>
