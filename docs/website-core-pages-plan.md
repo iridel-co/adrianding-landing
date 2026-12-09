@@ -36,6 +36,8 @@ attendee details, offer expiry and switching between booking types.
 The request step pairs attendee count and venue on wider screens. The date
 controls span the form. The inquiry review puts contact and company details
 first and separates the training request with a divider in the existing card.
+The public page lists training durations in ascending order and uses the
+formal two-hour Pocket duration. Desktop and mobile Chromium checks passed.
 
 ### Shared registration controls
 
