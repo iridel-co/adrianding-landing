@@ -76,29 +76,41 @@ export function InquiryScheduleFields({
         selected={also}
         onToggle={toggleAlso}
       />
-      <Field label="Number of attendees" error={errors.attendees?.message}>
-        {(input) => (
-          <Controller
-            name="attendees"
-            control={control}
-            render={({ field }) => (
-              <FormSelect
-                {...input}
-                ref={field.ref}
-                name={field.name}
-                value={field.value}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                placeholder="Select a range"
-                options={ATTENDEE_BANDS.map((value) => ({
-                  value,
-                  label: value + " people",
-                }))}
-              />
-            )}
-          />
-        )}
-      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Number of attendees" error={errors.attendees?.message}>
+          {(input) => (
+            <Controller
+              name="attendees"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  {...input}
+                  ref={field.ref}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Select a range"
+                  options={ATTENDEE_BANDS.map((value) => ({
+                    value,
+                    label: value + " people",
+                  }))}
+                />
+              )}
+            />
+          )}
+        </Field>
+        <Field label="Possible venue" error={errors.venue?.message}>
+          {(control) => (
+            <Input
+              {...control}
+              className="h-12 text-base"
+              placeholder="e.g. Our Cebu office, or a hotel you arrange"
+              {...register("venue")}
+            />
+          )}
+        </Field>
+      </div>
       <Controller
         name="targetDate"
         control={control}
@@ -115,16 +127,6 @@ export function InquiryScheduleFields({
           />
         )}
       />
-      <Field label="Possible venue" error={errors.venue?.message}>
-        {(control) => (
-          <Input
-            {...control}
-            className="h-12 text-base"
-            placeholder="e.g. Our Cebu office, or a hotel you arrange"
-            {...register("venue")}
-          />
-        )}
-      </Field>
       <Field
         label="Anything else we should know? (optional)"
         error={errors.context?.message}

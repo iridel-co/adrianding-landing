@@ -22,17 +22,18 @@ export function CorporateInquiryReview({
   return (
     <ReviewDetails
       items={[
-        {
-          label: "Programme",
-          value: data.program || "—",
-          icon: BookOpen,
-          emphasis: true,
-        },
         { label: "Name", value: data.fullName || "—", icon: UserRound },
         { label: "Email", value: data.email || "—", icon: Mail },
         { label: "Contact number", value: data.phone || "—", icon: Phone },
         { label: "Company", value: data.company || "—", icon: Building2 },
         { label: "Role", value: data.role || "—", icon: BriefcaseBusiness },
+        {
+          label: "Programme",
+          value: data.program || "—",
+          icon: BookOpen,
+          emphasis: true,
+          section: "Training request",
+        },
         {
           label: "Also interested in",
           value: (data.alsoInterested ?? []).join(", ") || "—",

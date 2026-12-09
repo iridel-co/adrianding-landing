@@ -416,6 +416,16 @@ test.describe("@policy local enabled intake", () => {
       if (mode === "pick")
         await form.locator('input[name="company"]').fill("Company".repeat(25))
       await forward.click()
+      const attendeeBox = await form
+        .getByRole("combobox", { name: "Number of attendees" })
+        .boundingBox()
+      const venueBox = await form
+        .getByRole("textbox", { name: "Possible venue" })
+        .boundingBox()
+      expect(attendeeBox).not.toBeNull()
+      expect(venueBox).not.toBeNull()
+      if (mode === "pick") expect(venueBox!.y).toBeGreaterThan(attendeeBox!.y)
+      else expect(venueBox!.x).toBeGreaterThan(attendeeBox!.x)
       if (mode === "pick")
         await form.locator('input[name="venue"]').fill("Venue".repeat(50))
       if (mode === "text") {
@@ -430,6 +440,11 @@ test.describe("@policy local enabled intake", () => {
       await expect(
         form.getByRole("button", { name: "Send inquiry" })
       ).toBeEnabled()
+      const review = form.locator("dl")
+      await expect(review.locator("dt").first()).toHaveText("Name")
+      await expect(
+        review.getByText("Training request", { exact: true })
+      ).toBeVisible()
       if (mode === "pick") {
         const consent = form.getByRole("checkbox", { name: /I agree/ })
         await consent.uncheck()

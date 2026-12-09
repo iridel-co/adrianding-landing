@@ -31,6 +31,12 @@ and reuses the workshop, schedule and venue review. Individual and group
 contact drafts are independent. Seven Chromium checks passed, including
 attendee details, offer expiry and switching between booking types.
 
+### Corporate Training inquiry layout
+
+The request step pairs attendee count and venue on wider screens. The date
+controls span the form. The inquiry review puts contact and company details
+first and separates the training request with a divider in the existing card.
+
 ### Shared registration controls
 
 The local group preview uses the same contact fields and footer as individual
