@@ -57,6 +57,13 @@ test.describe("no-send workshop preview", () => {
         .click()
       const form = page.getByRole("dialog", { name: "Reserve your seat" })
       if (group) await form.getByText("Group booking", { exact: true }).click()
+      const pointPerson = form.getByText(/Registering as point person/)
+      if (group) await expect(pointPerson).toBeVisible()
+      else await expect(pointPerson).toBeHidden()
+      if (group)
+        await expect(
+          form.getByRole("radio", { name: "Group booking" })
+        ).toHaveAccessibleDescription(/handle group payment/)
       await form
         .getByRole("button", { name: "Fill sample client details" })
         .click()
@@ -74,6 +81,11 @@ test.describe("no-send workshop preview", () => {
           .getByRole("button", { name: "Continue", exact: true })
           .press("Enter")
       await next()
+      await expect(pointPerson).toHaveCount(0)
+      if (group)
+        await expect(
+          form.getByRole("heading", { name: /About the point person/i })
+        ).toBeVisible()
       await form
         .getByLabel("Occupation / role (optional)", { exact: true })
         .clear()
@@ -83,6 +95,23 @@ test.describe("no-send workshop preview", () => {
       ).toHaveCount(group ? 0 : 1)
       await next()
       if (group) {
+        const add = form.getByRole("button", { name: "Add another person" })
+        await expect(add).toBeVisible()
+        expect(
+          await add.evaluate((button) => {
+            const pane = button
+              .closest("form")
+              ?.querySelector('[data-slot="group-booking-content"]')
+            return (
+              !!pane &&
+              !pane.contains(button) &&
+              !!(
+                pane.compareDocumentPosition(button) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+              )
+            )
+          })
+        ).toBe(true)
         await form
           .getByRole("button", { name: "Load sample group of five" })
           .click()

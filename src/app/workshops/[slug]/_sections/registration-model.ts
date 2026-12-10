@@ -28,7 +28,7 @@ export const STEPS: { title: string; fields: (keyof FormValues)[] }[] = [
 
 export const GROUP_STEP_TITLES = [
   STEPS[0].title,
-  STEPS[1].title,
+  "About the point person",
   "People in your group",
   STEPS[2].title,
 ] as const

@@ -10,6 +10,7 @@ export function BookingType({
   onChange: (group: boolean) => void
 }) {
   const name = useId()
+  const noteId = name + "-point-person"
   return (
     <fieldset className="space-y-2">
       <legend className="mb-2 text-sm font-medium">Booking type</legend>
@@ -28,9 +29,18 @@ export function BookingType({
           type="radio"
           name={name}
           checked={group}
+          describedBy={group ? noteId : undefined}
           onChange={() => onChange(true)}
         />
       </div>
+      {group && (
+        <p id={noteId} className="text-muted-foreground pt-1.5 text-xs">
+          <strong className="text-brand font-semibold">
+            Registering as point person.
+          </strong>{" "}
+          You’ll handle group payment and receive booking confirmations.
+        </p>
+      )}
     </fieldset>
   )
 }
