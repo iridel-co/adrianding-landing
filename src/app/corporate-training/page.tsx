@@ -3,7 +3,6 @@ import { SiteNavbar } from "@/app/_components/site-navbar"
 import { SiteFooter } from "@/app/_components/site-footer"
 import { CorporateTrainingHero } from "./_sections/hero"
 import { CorporateWhy } from "./_sections/why"
-import { CorporateDurations } from "./_sections/durations"
 import { CorporatePrograms } from "./_sections/programs"
 import { CorporateCompanies } from "./_sections/companies"
 import { CorporateTestimonials } from "./_sections/testimonials"
@@ -26,7 +25,6 @@ export default function CorporateTrainingPage() {
         <CorporateTrainingHero />
         <CorporateWhy />
         <CorporatePrograms />
-        <CorporateDurations />
         <CorporateCompanies />
         <CorporateTestimonials />
         {/* The person, then his paperwork — one credibility block on a shared

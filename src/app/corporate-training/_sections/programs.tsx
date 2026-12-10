@@ -1,3 +1,4 @@
+import { CorporateDurations } from "./durations"
 import { SplitReveal } from "@/app/_components/split-reveal"
 import { ProgramCarousel } from "@/app/_components/program-carousel"
 import { getPublicPrograms } from "@/lib/public-api"
@@ -16,7 +17,7 @@ export async function CorporatePrograms() {
       : undefined,
   }))
   return (
-    <section className="bg-muted/40 py-24 lg:py-36">
+    <section className="bg-muted/40 pt-24 lg:pt-36 lg:pb-0">
       <ProgramCarousel
         items={CARDS}
         heading={
@@ -38,6 +39,7 @@ export async function CorporatePrograms() {
           </div>
         }
       />
+      <CorporateDurations />
     </section>
   )
 }
