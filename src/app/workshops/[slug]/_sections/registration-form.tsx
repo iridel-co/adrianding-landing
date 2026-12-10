@@ -229,11 +229,6 @@ export function RegistrationForm(props: Props) {
         step={step}
         headingRef={headingRef}
       />
-      {step < 2 && (
-        <p className="text-muted-foreground mt-2 text-xs">
-          Fields are required unless marked optional.
-        </p>
-      )}
       {groupPreview && (
         <div
           ref={showingGroup ? paneRef : undefined}

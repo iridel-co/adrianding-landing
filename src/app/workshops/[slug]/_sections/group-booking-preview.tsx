@@ -97,38 +97,6 @@ export function GroupBookingPreview({
     <div ref={content} className="flex min-h-0 flex-1 flex-col">
       {step === 2 && (
         <>
-          <div className="mb-3 flex shrink-0 flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={count >= seatsLeft}
-              onClick={() => {
-                setPeople([...people, blank])
-                requestAnimationFrame(() =>
-                  content.current
-                    ?.querySelector<HTMLInputElement>(
-                      "tbody tr:last-child input"
-                    )
-                    ?.focus()
-                )
-              }}
-            >
-              <Plus aria-hidden /> Add another person
-            </Button>
-            {discount > 0 && (
-              <p role="status" className="text-brand self-center text-sm">
-                Your group saves <strong>{discount}%</strong>.
-                {count >= 6 && count < 10 && seatsLeft >= 10 && (
-                  <>
-                    {" "}
-                    Add {10 - count} more {count === 9 ? "person" : "people"}{" "}
-                    for <strong>10% off</strong>.
-                  </>
-                )}
-              </p>
-            )}
-          </div>
           <RegistrationScrollPane
             className="space-y-4 pb-1"
             data-slot="group-booking-content"
@@ -161,6 +129,38 @@ export function GroupBookingPreview({
               ))}
             </div>
           </RegistrationScrollPane>
+          <div className="mt-3 flex shrink-0 flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={count >= seatsLeft}
+              onClick={() => {
+                setPeople([...people, blank])
+                requestAnimationFrame(() =>
+                  content.current
+                    ?.querySelector<HTMLInputElement>(
+                      "tbody tr:last-child input"
+                    )
+                    ?.focus()
+                )
+              }}
+            >
+              <Plus aria-hidden /> Add another person
+            </Button>
+            {discount > 0 && (
+              <p role="status" className="text-brand self-center text-sm">
+                Your group saves <strong>{discount}%</strong>.
+                {count >= 6 && count < 10 && seatsLeft >= 10 && (
+                  <>
+                    {" "}
+                    Add {10 - count} more {count === 9 ? "person" : "people"}{" "}
+                    for <strong>10% off</strong>.
+                  </>
+                )}
+              </p>
+            )}
+          </div>
         </>
       )}
       {step === 3 && !confirmed && (

@@ -33,6 +33,11 @@ export function RegistrationProgress({
           Step {step + 1} of {titles.length} · {titles[step]}
         </h2>
       </div>
+      {step < 2 && (
+        <p className="text-muted-foreground mt-2 text-xs">
+          Fields are required unless marked optional.
+        </p>
+      )}
     </>
   )
 }
