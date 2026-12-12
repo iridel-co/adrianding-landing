@@ -401,6 +401,10 @@ Dependencies: PR03 shared layout changes. Owner: scoped workshop implementer.
 PR: [#4](https://github.com/iridel-co/adrianding-DEMO/pull/4). Evidence: implemented locally from verified integrated `main` at
 `dc00ab8`; final full gate passed on 2026-10-07. Merge status: open; remote CI pending.
 
+### Home and About industry count
+
+Cedric’s approved correction updates the Industries served figure to 15+ on Home and About.
+
 ### PR04 execution contract — 2026-10-06
 
 Documentation reconciliation is required before application implementation. PR04

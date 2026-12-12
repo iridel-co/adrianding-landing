@@ -15,8 +15,7 @@ const STATS = [
   { value: 20, suffix: "+", label: "Years in the training circuit" },
   { value: 20000, suffix: "+", label: "Professionals trained" },
   { value: 500, prefix: "Top ", label: "PH companies trained" },
-  // TODO: confirm industry count with the client (PRD marks this a placeholder).
-  { value: 9, suffix: "+", label: "Industries served" },
+  { value: 15, suffix: "+", label: "Industries served" },
 ]
 
 export function LandingStats() {

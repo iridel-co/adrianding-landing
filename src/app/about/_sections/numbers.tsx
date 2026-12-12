@@ -52,8 +52,7 @@ const FIGURES = [
     suffix: "+",
     label: "Companies on the roster",
   },
-  // TODO: confirm industry count with the client (PRD marks this a placeholder).
-  { icon: Globe, value: 9, suffix: "+", label: "Industries served" },
+  { icon: Globe, value: 15, suffix: "+", label: "Industries served" },
   { icon: Layers, value: SPECIALIZATIONS.length, label: "Core program tracks" },
   {
     icon: Award,
