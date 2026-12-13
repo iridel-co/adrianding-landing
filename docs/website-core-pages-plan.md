@@ -401,6 +401,13 @@ Dependencies: PR03 shared layout changes. Owner: scoped workshop implementer.
 PR: [#4](https://github.com/iridel-co/adrianding-DEMO/pull/4). Evidence: implemented locally from verified integrated `main` at
 `dc00ab8`; final full gate passed on 2026-10-07. Merge status: open; remote CI pending.
 
+### Public content and portrait updates
+
+Home and Corporate Training read company names, logos and industry categories
+from Portal. The bundled roster fills entries while CMS migration is in progress.
+Corporate Training shares the Home programme stack and shows the five training
+durations in order. Home and About use the updated solo portrait crops.
+
 ### Home and About industry count
 
 Cedric’s approved correction updates the Industries served figure to 15+ on Home and About.
