@@ -403,8 +403,7 @@ PR: [#4](https://github.com/iridel-co/adrianding-DEMO/pull/4). Evidence: impleme
 
 ### Public content and portrait updates
 
-Home and Corporate Training read company names, logos and industry categories
-from Portal. The bundled roster fills entries while CMS migration is in progress.
+Home and Corporate Training use the Portal company roster. The website excludes the two known Portal test records and hides an empty roster.
 Corporate Training shares the Home programme stack and shows the five training
 durations in order. Home and About use the updated solo portrait crops.
 

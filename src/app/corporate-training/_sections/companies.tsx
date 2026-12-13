@@ -7,6 +7,7 @@ import { getCompanyRoster } from "@/lib/company-roster"
  */
 export async function CorporateCompanies() {
   const groups = await getCompanyRoster()
+  if (!groups.length) return null
   return (
     <section className="bg-muted/40 overflow-hidden pt-0 pb-24 lg:pb-36">
       <div className="mx-auto max-w-7xl px-6 sm:px-8">

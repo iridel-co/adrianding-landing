@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test"
-import { COMPANY_GROUPS } from "../../src/lib/companies"
 
 const workshop = "/workshops/exceptional-salesmanship"
 
@@ -330,57 +329,43 @@ test("company filters combine and remove industries on both pages", async ({
     const clients = page.locator("section").filter({
       has: page.getByRole("button", { name: "All industries", exact: true }),
     })
-    await clients
-      .getByRole("button", { name: "Technology", exact: true })
-      .click()
-    await expect(
-      clients.getByText("CMS Client 1", { exact: true }).first()
-    ).toBeVisible()
     await expect(clients.locator('img[alt="HSBC"]')).toHaveCount(0)
-    await clients
-      .getByRole("button", { name: "All industries", exact: true })
-      .click()
+    await expect(clients.getByText("Sample HSBC", { exact: true })).toHaveCount(
+      0
+    )
     const multinationals = clients.getByRole("button", {
-      name: "Multi-nationals",
+      name: "Technology",
       exact: true,
     })
     const mega = clients.getByRole("button", {
-      name: "Mega-corporations",
+      name: "Finance",
       exact: true,
     })
     await multinationals.click()
-    await expect(clients.locator('img[alt="Petron"]')).toHaveCount(0)
+    await expect(
+      clients.getByText("CMS Client 2", { exact: true })
+    ).toHaveCount(0)
     await mega.click()
     await expect(multinationals).toHaveAttribute("aria-pressed", "true")
     await expect(mega).toHaveAttribute("aria-pressed", "true")
-    await expect(clients.locator('img[alt="HSBC"]').first()).toBeVisible()
-    await expect(clients.locator('img[alt="Petron"]').first()).toBeVisible()
-    const expected = COMPANY_GROUPS.filter((group) =>
-      ["Multi-nationals", "Mega-corporations"].includes(group.category)
-    )
-      .flatMap((group) => group.logos.map((logo) => logo.name))
-      .sort()
-    await expect
-      .poll(async () =>
-        [
-          ...new Set(
-            await clients
-              .locator("img[alt]")
-              .evaluateAll((images) =>
-                images.map((image) => image.getAttribute("alt"))
-              )
-          ),
-        ].sort()
-      )
-      .toEqual(expected)
+    await expect(
+      clients.getByText("CMS Client 1", { exact: true }).first()
+    ).toBeVisible()
+    await expect(
+      clients.getByText("CMS Client 2", { exact: true }).first()
+    ).toBeVisible()
     await multinationals.click()
     await expect(multinationals).toHaveAttribute("aria-pressed", "false")
-    await expect(clients.locator('img[alt="HSBC"]')).toHaveCount(0)
+    await expect(
+      clients.getByText("CMS Client 1", { exact: true })
+    ).toHaveCount(0)
     await mega.click()
     await expect(
       clients.getByRole("button", { name: "All industries", exact: true })
     ).toHaveAttribute("aria-pressed", "true")
-    await expect(clients.locator('img[alt="HSBC"]').first()).toBeVisible()
+    await expect(
+      clients.getByText("CMS Client 1", { exact: true }).first()
+    ).toBeVisible()
     // Returning to the currently displayed set during its fade must reveal it.
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
     await multinationals.click()
@@ -393,8 +378,12 @@ test("company filters combine and remove industries on both pages", async ({
       "opacity",
       "1"
     )
-    await expect(clients.locator('img[alt="HSBC"]').first()).toBeVisible()
-    await expect(clients.locator('img[alt="Petron"]').first()).toBeVisible()
+    await expect(
+      clients.getByText("CMS Client 1", { exact: true }).first()
+    ).toBeVisible()
+    await expect(
+      clients.getByText("CMS Client 2", { exact: true }).first()
+    ).toBeVisible()
     await page.clock.resume()
   }
 })
@@ -447,18 +436,24 @@ test("CMS programs and workshops coexist with static editorial content", async (
   const clients = page.locator("section").filter({
     has: page.getByRole("button", { name: "All industries", exact: true }),
   })
-  await expect(clients.locator('img[alt="HSBC"]').first()).toBeVisible()
+  await expect(
+    clients.getByText("CMS Client 1", { exact: true }).first()
+  ).toBeVisible()
   const technology = clients.getByRole("button", {
-    name: "Multi-nationals",
+    name: "Technology",
     exact: true,
   })
   await technology.click()
   await expect(technology).toHaveAttribute("aria-pressed", "true")
-  await expect(clients.locator('img[alt="Petron"]')).toHaveCount(0)
+  await expect(clients.getByText("CMS Client 2", { exact: true })).toHaveCount(
+    0
+  )
   await clients
     .getByRole("button", { name: "All industries", exact: true })
     .click()
-  await expect(clients.locator('img[alt="Petron"]').first()).toBeVisible()
+  await expect(
+    clients.getByText("CMS Client 2", { exact: true }).first()
+  ).toBeVisible()
   await expect(
     page
       .getByText("Aseem Roy", { exact: true })

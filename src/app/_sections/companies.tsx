@@ -10,6 +10,7 @@ import { getCompanyRoster } from "@/lib/company-roster"
 
 export async function LandingCompanies() {
   const groups = await getCompanyRoster()
+  if (!groups.length) return null
   return (
     <section className="bg-background text-foreground overflow-hidden pt-20 pb-14 lg:pt-28 lg:pb-20">
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
