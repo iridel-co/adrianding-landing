@@ -1,10 +1,12 @@
 import { SplitReveal } from "@/app/_components/split-reveal"
 import { CompaniesMarquee } from "@/app/_components/companies-marquee"
+import { getCompanyRoster } from "@/lib/company-roster"
 
 /**
  * Corporate Training — the logo wall again, framed for a corporate buyer.
  */
-export function CorporateCompanies() {
+export async function CorporateCompanies() {
+  const groups = await getCompanyRoster()
   return (
     <section className="bg-muted/40 overflow-hidden pt-0 pb-24 lg:pb-36">
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
@@ -16,7 +18,7 @@ export function CorporateCompanies() {
         </p>
       </div>
       <div className="mt-16">
-        <CompaniesMarquee />
+        <CompaniesMarquee groups={groups} />
       </div>
     </section>
   )

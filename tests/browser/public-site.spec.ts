@@ -330,6 +330,16 @@ test("company filters combine and remove industries on both pages", async ({
     const clients = page.locator("section").filter({
       has: page.getByRole("button", { name: "All industries", exact: true }),
     })
+    await clients
+      .getByRole("button", { name: "Technology", exact: true })
+      .click()
+    await expect(
+      clients.getByText("CMS Client 1", { exact: true }).first()
+    ).toBeVisible()
+    await expect(clients.locator('img[alt="HSBC"]')).toHaveCount(0)
+    await clients
+      .getByRole("button", { name: "All industries", exact: true })
+      .click()
     const multinationals = clients.getByRole("button", {
       name: "Multi-nationals",
       exact: true,

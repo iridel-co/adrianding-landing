@@ -1,9 +1,9 @@
 "use client"
 
-import Image from "next/image"
+import { CmsImage } from "@/app/_components/cms-image"
 import { useEffect, useMemo, useState } from "react"
 import { Marquee } from "@/app/_components/marquee"
-import { COMPANY_GROUPS, type CompanyLogo } from "@/lib/companies"
+import type { CompanyGroup, CompanyLogo } from "@/lib/companies"
 import { cn } from "@/lib/utils"
 
 /**
@@ -12,8 +12,7 @@ import { cn } from "@/lib/utils"
  * pills to combine those industries; "All industries" clears the filter.
  * Clients without logo artwork yet render as a name chip.
  *
- * Each logo is a plain <Image> with the company name as its `alt` — no tooltip,
- * so the moving wall adds no focus stops to the tab order. Rows drift
+ * Logos use the company name for alt and hover text. Rows drift
  * continuously; prefers-reduced-motion users get the reduced-motion fallback
  * defined in the shared Marquee engine.
  *
@@ -37,9 +36,11 @@ function CompanyMark({ company }: { company: CompanyLogo }) {
   const isSquare = company.shape === "square"
   if (company.src) {
     return (
-      <Image
+      <CmsImage
         src={company.src}
         alt={company.name}
+        title={company.name}
+        fallback={company.name}
         width={210}
         height={52}
         // Eager, not lazy: a lazy logo stays 0-width until it scrolls in, which
@@ -112,7 +113,7 @@ function Pill({
 
 const FADE_MS = 300
 
-export function CompaniesMarquee() {
+export function CompaniesMarquee({ groups }: { groups: CompanyGroup[] }) {
   const [selected, setSelected] = useState<string[]>([])
   // The wall lags the pills by one fade: `shown` only catches up once the old
   // set has faded out, so switching tags cross-fades instead of popping.
@@ -140,19 +141,24 @@ export function CompaniesMarquee() {
   }, [selected, shown])
 
   const visible = useMemo(() => {
-    const groups =
+    const visibleGroups =
       shown.length === 0
-        ? COMPANY_GROUPS
-        : COMPANY_GROUPS.filter((group) => shown.includes(group.category))
+        ? groups
+        : groups.filter((group) => shown.includes(group.category))
     // Mix industries from the start instead of showing a long first-category block.
     return Array.from(
-      { length: Math.max(...groups.map((group) => group.logos.length)) },
+      {
+        length: Math.max(
+          0,
+          ...visibleGroups.map((group) => group.logos.length)
+        ),
+      },
       (_, index) =>
-        groups.flatMap((group) =>
+        visibleGroups.flatMap((group) =>
           group.logos[index] ? [group.logos[index]] : []
         )
     ).flat()
-  }, [shown])
+  }, [groups, shown])
 
   const rowCount = visible.length > 24 ? 3 : visible.length > 9 ? 2 : 1
   // Deal the mixed roster across rows with near-equal counts.
@@ -168,7 +174,7 @@ export function CompaniesMarquee() {
           active={selected.length === 0}
           onClick={() => setSelected([])}
         />
-        {COMPANY_GROUPS.map((g) => (
+        {groups.map((g) => (
           <Pill
             key={g.category}
             label={g.category}
