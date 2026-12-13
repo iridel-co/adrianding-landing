@@ -330,9 +330,6 @@ test("company filters combine and remove industries on both pages", async ({
       has: page.getByRole("button", { name: "All industries", exact: true }),
     })
     await expect(clients.locator('img[alt="HSBC"]')).toHaveCount(0)
-    await expect(clients.getByText("Sample HSBC", { exact: true })).toHaveCount(
-      0
-    )
     const multinationals = clients.getByRole("button", {
       name: "Technology",
       exact: true,
