@@ -7,6 +7,8 @@ import { ArrowRight, Check } from "lucide-react"
 import { useReducedMotionSafe } from "@/app/_lib/use-reduced-motion-safe"
 import { useIsTouch } from "@/app/_lib/use-is-touch"
 import { cn } from "@/lib/utils"
+import { dispatchProgramInquiry } from "@/app/_lib/program-inquiry"
+import { smoothScrollToElement } from "@/app/_lib/smooth-scroll-to"
 
 /**
  * The programmes (all ten on the landing page since pass 5, 2026-09-24) as a
@@ -91,7 +93,13 @@ const TITLE_STATIC =
 const INQUIRE_PILL =
   "group/reg text-brand-foreground bg-brand before:bg-background hover:text-foreground relative isolate inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold shadow-lg shadow-black/25 transition-[color,transform,box-shadow] duration-300 before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:transition-transform before:duration-300 before:content-[''] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/40 hover:before:scale-x-100"
 
-export function SpecRevealCards({ items }: { items: SpecCard[] }) {
+export function SpecRevealCards({
+  items,
+  samePageInquiry = false,
+}: {
+  items: SpecCard[]
+  samePageInquiry?: boolean
+}) {
   const reduce = useReducedMotionSafe()
   const touch = useIsTouch()
   const [active, setActive] = useState(0)
@@ -218,7 +226,32 @@ export function SpecRevealCards({ items }: { items: SpecCard[] }) {
                         (commit 91a834e) and its `?program=` prefill. */}
                     <div className="mt-5 flex justify-end">
                       <a
-                        href={`/corporate-training?program=${item.key}#inquiry`}
+                        href={`/corporate-training?program=${encodeURIComponent(item.key)}#inquiry`}
+                        onClick={(event) => {
+                          if (
+                            !samePageInquiry ||
+                            event.metaKey ||
+                            event.ctrlKey ||
+                            event.shiftKey ||
+                            event.altKey
+                          )
+                            return
+                          const target = document.getElementById("inquiry")
+                          if (!target) return
+                          event.preventDefault()
+                          window.history.replaceState(
+                            window.history.state,
+                            "",
+                            event.currentTarget.href
+                          )
+                          dispatchProgramInquiry(item.key)
+                          if (reduce)
+                            target.scrollIntoView({
+                              block: "start",
+                              behavior: "instant",
+                            })
+                          else smoothScrollToElement(target)
+                        }}
                         className={cn(
                           INQUIRE_PILL,
                           "pointer-events-auto focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
