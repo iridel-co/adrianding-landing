@@ -107,8 +107,8 @@ test.describe("@policy local enabled intake", () => {
     await finish.click()
     await expect.poll(() => submissions.length).toBe(1)
     await expect(
-      dialog.getByRole("button", { name: "Back", exact: true })
-    ).toBeDisabled()
+      dialog.getByRole("button", { name: "Start over", exact: true })
+    ).toBeVisible()
     await finish.click()
     await expect(page).toHaveURL(/\/registered$/)
     await expect(page.getByText("AD-GROUP-0042", { exact: true })).toBeVisible()
@@ -132,6 +132,66 @@ test.describe("@policy local enabled intake", () => {
       consent: true,
     })
     expect(submissions[1].body).not.toHaveProperty("salaryRange")
+  })
+  test("a stuck group booking can start over after reopening the dialog", async ({
+    page,
+  }) => {
+    const pending = {
+      version: 1,
+      key: "11111111-1111-4111-8111-111111111111",
+      locked: true,
+      answers: {
+        bookingType: "group",
+        workshopSessionId: "12345678-abcd-4000-8000-123456789abc",
+        pointPerson: {
+          fullName: "Alex Reyes",
+          email: "alex@example.test",
+          phone: "09171234567",
+          occupation: "Sales manager",
+        },
+        participants: [
+          {
+            fullName: "Mika Cruz",
+            email: "mika@example.test",
+            phone: "09171234568",
+          },
+        ],
+        consent: true,
+      },
+    }
+    await page.goto("/workshops/exceptional-salesmanship")
+    const origin = process.env.PORTAL_API_URL
+    const storageKey = `ad-portal-attempt-v1:${origin}:registration:${pending.answers.workshopSessionId}`
+    await page.evaluate(
+      ([key, value]) => sessionStorage.setItem(key, value),
+      [storageKey, JSON.stringify(pending)]
+    )
+    await page.reload()
+    const open = () =>
+      page
+        .locator("#workshop-registration-card")
+        .getByRole("button", { name: "Reserve your seat" })
+        .click()
+    await open()
+    const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
+    await expect(
+      dialog.getByRole("heading", { name: /Step 4 of 4/ })
+    ).toBeVisible()
+    await dialog
+      .getByRole("button", { name: "Start over", exact: true })
+      .click()
+    await expect(
+      dialog.getByRole("heading", { name: /Step 1 of/ })
+    ).toBeVisible()
+    await expect(dialog.getByLabel("Full name", { exact: true })).toBeEditable()
+    expect(
+      await page.evaluate((key) => sessionStorage.getItem(key), storageKey)
+    ).toBeNull()
+    await page.keyboard.press("Escape")
+    await open()
+    await expect(
+      dialog.getByRole("heading", { name: /Step 1 of/ })
+    ).toBeVisible()
   })
   for (const width of [320, 1440])
     test(`verification layout, expiry and retry fit at ${width}px`, async ({
@@ -411,8 +471,8 @@ test.describe("@policy local enabled intake", () => {
     await expect(page.locator("[data-slot=toast]")).toHaveCount(0)
     await expect(form).toBeVisible()
     await expect(
-      form.getByRole("button", { name: "Back", exact: true })
-    ).toBeDisabled()
+      form.getByRole("button", { name: "Start over", exact: true })
+    ).toBeVisible()
     await page.keyboard.press("Escape")
     await page
       .locator("#workshop-registration-card")

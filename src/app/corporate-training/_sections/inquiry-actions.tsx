@@ -10,6 +10,7 @@ export function InquiryActions({
   submitting,
   locked,
   back,
+  startOver,
   canSubmit,
 }: {
   phone: string
@@ -18,6 +19,8 @@ export function InquiryActions({
   submitting: boolean
   locked: boolean
   back: () => void
+  /** Replaces Back when a failed attempt has locked the form. */
+  startOver?: () => void
   canSubmit: boolean
 }) {
   return (
@@ -42,12 +45,12 @@ export function InquiryActions({
           <Button
             type="button"
             variant="ghost"
-            onClick={back}
-            disabled={pending || submitting || locked}
+            onClick={startOver ?? back}
+            disabled={!startOver && (pending || submitting || locked)}
             className="min-w-0 flex-1 sm:flex-none"
           >
-            <ArrowLeft className="size-4" />
-            Back
+            {!startOver && <ArrowLeft className="size-4" />}
+            {startOver ? "Start over" : "Back"}
           </Button>
         )}
         {/* Separate nodes keep a rapid Continue click from activating Send. */}

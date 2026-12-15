@@ -151,6 +151,14 @@ export function RegistrationForm(props: Props) {
 
   useRegistrationStepMotion(paneRef, step)
 
+  const startOver =
+    locked && attempt.error && !submitting
+      ? () => {
+          attempt.startOver()
+          goTo(0)
+        }
+      : undefined
+
   const next = () =>
     advance((captured) =>
       trigger(registrationFields(captured, group), { shouldFocus: true })
@@ -246,6 +254,7 @@ export function RegistrationForm(props: Props) {
             step={group ? step : 0}
             setStep={goTo}
             onConfirm={confirmGroup}
+            onStartOver={startOver}
             confirmationControls={
               <>
                 {!locked && consent}
@@ -330,6 +339,7 @@ export function RegistrationForm(props: Props) {
         <RegistrationFooter
           phone={phone}
           onBack={step > 0 ? back : undefined}
+          onStartOver={startOver}
           backDisabled={pending || submitting || locked}
           final={step === STEPS.length - 1}
           pending={pending}

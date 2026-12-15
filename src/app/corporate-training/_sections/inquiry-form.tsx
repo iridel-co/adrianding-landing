@@ -57,7 +57,7 @@ export function CorporateInquiryForm({
   const consentId = useId()
   const [hydrated, setHydrated] = useState(false)
   const router = useRouter()
-  const { submit, submitting, locked, error, answers } = useIntake(
+  const { submit, startOver, submitting, locked, error, answers } = useIntake(
     "corporate",
     intake,
     "corporate"
@@ -602,6 +602,14 @@ export function CorporateInquiryForm({
         submitting={submitting}
         locked={locked}
         back={back}
+        startOver={
+          locked && error && !submitting
+            ? () => {
+                startOver()
+                goTo(0)
+              }
+            : undefined
+        }
         canSubmit={Boolean(
           intake.enabled && (!intake.turnstileEnabled || token)
         )}

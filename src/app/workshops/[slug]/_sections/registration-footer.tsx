@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 export function RegistrationFooter({
   phone,
   onBack,
+  onStartOver,
   onAction,
   final,
   label,
@@ -14,6 +15,8 @@ export function RegistrationFooter({
 }: {
   phone?: string
   onBack?: () => void
+  /** Replaces Back when a failed attempt has locked the form. */
+  onStartOver?: () => void
   onAction?: () => void
   final?: boolean
   label?: string
@@ -41,16 +44,16 @@ export function RegistrationFooter({
       </p>
 
       <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
-        {onBack && (
+        {(onStartOver ?? onBack) && (
           <Button
             className="min-w-0 flex-1 sm:flex-none"
             type="button"
             variant="ghost"
-            onClick={onBack}
-            disabled={backDisabled}
+            onClick={onStartOver ?? onBack}
+            disabled={!onStartOver && backDisabled}
           >
-            <ArrowLeft className="size-4" />
-            Back
+            {!onStartOver && <ArrowLeft className="size-4" />}
+            {onStartOver ? "Start over" : "Back"}
           </Button>
         )}
 

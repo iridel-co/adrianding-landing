@@ -23,6 +23,7 @@ export function GroupBooking({
   step,
   setStep,
   onConfirm,
+  onStartOver,
   confirmationControls,
   savedPeople,
   locked,
@@ -38,6 +39,7 @@ export function GroupBooking({
   step: number
   setStep: (step: number) => void
   onConfirm: (participants: Person[]) => void
+  onStartOver?: () => void
   confirmationControls: ReactNode
   savedPeople?: Person[]
   locked: boolean
@@ -226,6 +228,7 @@ export function GroupBooking({
             backDisabled={locked || submitting}
             submitting={submitting}
             onBack={() => setStep(step - 1)}
+            onStartOver={onStartOver}
             onAction={() => {
               if (step === 2) continueToReview()
               else onConfirm(people.slice(1))

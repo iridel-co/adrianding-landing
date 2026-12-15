@@ -35,6 +35,8 @@ const errors: Record<string, string> = {
     "This session is full. Choose another session; no new seat was saved.",
   session_unavailable:
     "This session is no longer available. Refresh the workshops and choose another run.",
+  registration_already_exists:
+    "One of these email addresses is already registered for this workshop. Use a different email or contact the team.",
   idempotency_key_mismatch:
     "This submission conflicts with an earlier request. Please contact the team.",
   body_too_large:
@@ -126,6 +128,7 @@ async function post(
     "origin_not_allowed",
     "sold_out",
     "session_unavailable",
+    "registration_already_exists",
     "body_too_large",
     "unsupported_content_type",
   ]
@@ -183,6 +186,13 @@ export class IntakeController {
       this.update(initialIntakeState)
     }
     this.recover()
+  }
+  /* Drop an unconfirmed attempt so the visitor can send a new request. */
+  startOver() {
+    if (this.state.submitting) return
+    this.attempt = null
+    this.persist()
+    this.update(initialIntakeState)
   }
   private update(patch: Partial<IntakeState>) {
     this.state = { ...this.state, ...patch }

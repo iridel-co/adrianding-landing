@@ -176,6 +176,7 @@ test("@policy rejected input can be corrected; unavailable/conflicting results n
   const cases = [
     [409, "sold_out", false],
     [409, "session_unavailable", false],
+    [409, "registration_already_exists", false],
     [400, "verification_failed", false],
     [409, "idempotency_key_mismatch", true],
     [503, "intake_unavailable", true],
@@ -222,6 +223,33 @@ test("@policy rejected input can be corrected; unavailable/conflicting results n
     "token-b"
   )
   expect(bodies[1]).toHaveProperty("occupation", "Updated role")
+})
+
+test("@policy starting over drops a locked attempt and sends with a new key", async () => {
+  const keys: string[] = []
+  const controller = new IntakeController(
+    "registration",
+    "start-over",
+    async (_url, init) => {
+      keys.push((init!.headers as Record<string, string>)["Idempotency-Key"])
+      return keys.length === 1
+        ? json({ error: "idempotency_key_mismatch" }, 409)
+        : json({ accepted: true })
+    }
+  )
+  await controller.submit(config, answers, "token-a")
+  expect(controller.snapshot().locked).toBe(true)
+  controller.startOver()
+  expect(controller.snapshot()).toMatchObject({ locked: false, answers: null })
+  expect(stored.size).toBe(0)
+  expect(
+    await controller.submit(
+      config,
+      { ...answers, email: "new@example.test" },
+      "token-b"
+    )
+  ).toEqual({ accepted: true })
+  expect(keys[1]).not.toBe(keys[0])
 })
 
 test("@policy disabled intake performs no POST or key persistence", async () => {

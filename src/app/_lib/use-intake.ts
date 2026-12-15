@@ -30,5 +30,6 @@ export function useIntake(
     ...state,
     submit: (answers: unknown, token: string, website = "") =>
       controller.submit(config, answers, token, website),
+    startOver: () => controller.startOver(),
   }
 }
