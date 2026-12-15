@@ -1,4 +1,6 @@
 import Image from "next/image"
+import { ClientLogoTooltip } from "@/app/_components/client-logo-tooltip"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { ALL_COMPANIES } from "@/lib/companies"
 
 /**
@@ -39,22 +41,26 @@ export function TrustLogos({
       <p className="text-muted-foreground text-xs tracking-[0.14em] uppercase">
         {label}
       </p>
-      <ul className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-6">
-        {LOGOS.map((logo) => (
-          <li key={logo.name}>
-            <Image
-              src={logo.src as string}
-              alt={logo.name}
-              height={40}
-              width={140}
-              style={{ width: "auto" }}
-              className={`object-contain opacity-55 grayscale ${
-                logo.shape === "square" ? "h-7" : "h-5 sm:h-6"
-              }`}
-            />
-          </li>
-        ))}
-      </ul>
+      <TooltipProvider>
+        <ul className="mt-5 flex flex-wrap items-center gap-x-9 gap-y-6">
+          {LOGOS.map((logo) => (
+            <li key={logo.name}>
+              <ClientLogoTooltip name={logo.name}>
+                <Image
+                  src={logo.src as string}
+                  alt={logo.name}
+                  height={40}
+                  width={140}
+                  style={{ width: "auto" }}
+                  className={`object-contain opacity-55 grayscale ${
+                    logo.shape === "square" ? "h-7" : "h-5 sm:h-6"
+                  }`}
+                />
+              </ClientLogoTooltip>
+            </li>
+          ))}
+        </ul>
+      </TooltipProvider>
     </div>
   )
 }

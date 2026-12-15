@@ -1,5 +1,13 @@
 # Website Design and Core Pages Delivery Plan
 
+### Client logo hover labels
+
+The Home and Corporate Training logo walls use the company name supplied by
+Portal. Workshop and inquiry confirmation logo strips show the name of each
+client. Both layouts use the shared tooltip for pointer hover and keyboard
+focus. Repeated marquee copies support pointer hover and stay out of the tab
+order.
+
 ### Workshop registration release
 
 The catalogue uses Portal workshop data. The website submits individual and

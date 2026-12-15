@@ -1,5 +1,7 @@
 "use client"
 
+import { ClientLogoTooltip } from "@/app/_components/client-logo-tooltip"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { CmsImage } from "@/app/_components/cms-image"
 import { useEffect, useMemo, useState } from "react"
 import { Marquee } from "@/app/_components/marquee"
@@ -32,26 +34,33 @@ const ROW_DIRS = ["left", "right", "left"] as const
 const WIDE_BOX = "h-12 min-w-28 sm:h-14 sm:min-w-32 lg:h-16 lg:min-w-40"
 const SQUARE_BOX = "h-9 min-w-16 sm:h-10 sm:min-w-20 lg:h-12 lg:min-w-24"
 
-function CompanyMark({ company }: { company: CompanyLogo }) {
+function CompanyMark({
+  company,
+  clone = false,
+}: {
+  company: CompanyLogo
+  clone?: boolean
+}) {
   const isSquare = company.shape === "square"
   if (company.src) {
     return (
-      <CmsImage
-        src={company.src}
-        alt={company.name}
-        title={company.name}
-        fallback={company.name}
-        width={210}
-        height={52}
-        // Eager, not lazy: a lazy logo stays 0-width until it scrolls in, which
-        // throws off the loop measurement.
-        loading="eager"
-        style={{ width: "auto" }}
-        className={cn(
-          "w-auto object-contain opacity-90 transition duration-300 hover:opacity-100",
-          isSquare ? SQUARE_BOX : WIDE_BOX
-        )}
-      />
+      <ClientLogoTooltip name={company.name} keyboardAccessible={!clone}>
+        <CmsImage
+          src={company.src}
+          alt={company.name}
+          fallback={company.name}
+          width={210}
+          height={52}
+          // Eager, not lazy: a lazy logo stays 0-width until it scrolls in, which
+          // throws off the loop measurement.
+          loading="eager"
+          style={{ width: "auto" }}
+          className={cn(
+            "w-auto object-contain opacity-90 transition duration-300 hover:opacity-100",
+            isSquare ? SQUARE_BOX : WIDE_BOX
+          )}
+        />
+      </ClientLogoTooltip>
     )
   }
   return (
@@ -77,7 +86,14 @@ function LogoRow({
 }) {
   if (companies.length === 0) return null
   return (
-    <Marquee direction={direction} speed={speed} className="py-2">
+    <Marquee
+      direction={direction}
+      speed={speed}
+      className="py-2"
+      hoverableCopies={companies.map((company) => (
+        <CompanyMark key={company.name} company={company} clone />
+      ))}
+    >
       {companies.map((c) => (
         <CompanyMark key={c.name} company={c} />
       ))}
@@ -167,7 +183,7 @@ export function CompaniesMarquee({ groups }: { groups: CompanyGroup[] }) {
   )
 
   return (
-    <>
+    <TooltipProvider>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-5 sm:px-8">
         <Pill
           label="All industries"
@@ -206,6 +222,6 @@ export function CompaniesMarquee({ groups }: { groups: CompanyGroup[] }) {
           ))}
         </div>
       </div>
-    </>
+    </TooltipProvider>
   )
 }

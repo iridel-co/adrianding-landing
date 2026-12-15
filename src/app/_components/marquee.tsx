@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils"
 
 type MarqueeProps = {
   children: ReactNode
+  /** Optional non-focusable copies that can receive pointer events. */
+  hoverableCopies?: ReactNode
   /** Travel speed in px/second. */
   speed?: number
   direction?: "left" | "right"
@@ -35,6 +37,7 @@ const MAX_COPIES = 12
  */
 export function Marquee({
   children,
+  hoverableCopies,
   speed = 40,
   direction = "left",
   className,
@@ -233,11 +236,11 @@ export function Marquee({
           <div
             key={i}
             aria-hidden
-            inert
+            inert={hoverableCopies === undefined}
             className="flex flex-none items-center motion-reduce:hidden"
             style={{ gap, paddingRight: gap }}
           >
-            {children}
+            {hoverableCopies ?? children}
           </div>
         ))}
       </div>
