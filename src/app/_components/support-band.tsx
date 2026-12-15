@@ -9,8 +9,8 @@ import { Mail, MessageSquare, Phone } from "lucide-react"
  * Contact details match the footer (`site-footer.tsx`); update both together.
  */
 
-const PHONE_DISPLAY = "0920 900 7709"
-const PHONE_HREF = "tel:+639209007709"
+const PHONE_DISPLAY = "0998 886 2633"
+const PHONE_HREF = "tel:+639988862633"
 const EMAIL = "coachadrianding@maximumimpact.online"
 const EMAIL_ALT = "maximumimpactphilippines@yahoo.com"
 
@@ -42,7 +42,7 @@ export function SupportBand({
           </li>
           <li>
             <ContactLink
-              href={`sms:+639209007709`}
+              href={`sms:+639988862633`}
               icon={MessageSquare}
               label="Text"
               value={PHONE_DISPLAY}

@@ -141,11 +141,11 @@ export function SiteFooter() {
               maximumimpactphilippines@yahoo.com
             </a>
             <a
-              href="tel:+639209007709"
+              href="tel:+639988862633"
               className="flex items-center gap-2.5 text-sm text-white/60 transition-colors hover:text-white sm:text-lg"
             >
               <Phone className="size-5 shrink-0" />
-              0920 900 7709
+              0998 886 2633
             </a>
           </div>
         </div>
