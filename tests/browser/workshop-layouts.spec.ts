@@ -8,11 +8,11 @@ test("Corporate programme arrows work on touch rails and in normal motion", asyn
   await page.emulateMedia({ reducedMotion: "no-preference" })
   await page.goto("/corporate-training")
   const next = page.getByRole("button", {
-    name: "Next programmes",
+    name: "Next programs",
     exact: true,
   })
   const previous = page.getByRole("button", {
-    name: "Previous programmes",
+    name: "Previous programs",
     exact: true,
   })
   await next.scrollIntoViewIfNeeded()
@@ -65,6 +65,9 @@ test("Workshop form labels, errors and overlapping Continue activations", async 
   await expect(
     form.getByRole("heading", { name: /Step 1 of 3/ })
   ).not.toBeFocused()
+  await expect(
+    form.getByRole("button", { name: "Fill sample client details" })
+  ).toHaveCount(0)
   const name = form.getByLabel("Full name", { exact: true })
   await name.press("Enter")
   await expect(name).toBeFocused()
@@ -88,7 +91,7 @@ test("Workshop form labels, errors and overlapping Continue activations", async 
   await expect(form.getByRole("heading", { name: /Step 2 of 3/ })).toBeVisible()
   await form.getByRole("button", { name: "Back", exact: true }).click()
   await expect(name).toHaveValue("Juan Dela Cruz")
-  await forward.dblclick({ delay: 0 })
+  await forward.press("Enter")
   await expect(form.getByRole("heading", { name: /Step 2 of 3/ })).toBeVisible()
   await expect(
     form.getByLabel("Salary range (required)", { exact: true })
@@ -100,13 +103,13 @@ test("Workshop form labels, errors and overlapping Continue activations", async 
   await page.keyboard.press("Escape")
   await expect(range).toBeFocused()
   await expect(form).toBeVisible()
-  await forward.click()
+  await forward.press("Enter")
   await expect(form.getByRole("heading", { name: /Step 3 of 3/ })).toBeFocused()
   const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true
   )
-  await form.getByRole("button", { name: "Back", exact: true }).click()
+  await form.getByRole("button", { name: "Back", exact: true }).press("Enter")
   await expect(form.locator('input[name="occupation"]')).toHaveValue(
     "Insurance advisor"
   )
@@ -194,4 +197,55 @@ test("long workshop card titles fit with tags and details @layout", async ({
     }, title)
     await checkLayout(width === 360)
   }
+})
+
+test("workshop investment changes emphasis when early bird ends", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.clock.install({ time: new Date("2026-12-15T23:59:55+08:00") })
+  await page.goto("/workshops/early-bird-example")
+  const investment = page.getByRole("region", { name: "Workshop investment" })
+  await expect(investment.getByText(/^Ends in /)).toBeVisible()
+  const smallGroup = investment.getByRole("row", { name: /5–9 people/ })
+  await expect(smallGroup.getByRole("cell", { name: "₱5,225" })).toHaveClass(
+    /text-brand/
+  )
+  await page.clock.fastForward(6000)
+  await expect(investment.getByText("Offer ended")).toBeVisible()
+  await expect(smallGroup.getByRole("cell", { name: "₱6,175" })).toHaveClass(
+    /text-brand/
+  )
+  expect(await investment.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    320
+  )
+})
+
+test("group starts with individual contact details and then keeps its own draft", async ({
+  page,
+}) => {
+  await page.goto("/workshops/early-bird-example")
+  await page
+    .locator("#workshop-registration-card")
+    .getByRole("button", { name: "Reserve your seat" })
+    .click()
+  const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
+  const name = dialog.locator('input[name="fullName"]')
+  const email = dialog.locator('input[name="email"]')
+  const phone = dialog.locator('input[name="phone"]')
+  await name.fill("Solo registrant")
+  await email.fill("solo@example.test")
+  await phone.fill("09171234567")
+  await dialog.getByText("Group booking", { exact: true }).click()
+  await expect(name).toHaveValue("Solo registrant")
+  await expect(email).toHaveValue("solo@example.test")
+  await expect(phone).toHaveValue("09171234567")
+  await name.fill("Group contact")
+  await email.fill("group@example.test")
+  await dialog.getByText("Individual booking", { exact: true }).click()
+  await expect(name).toHaveValue("Solo registrant")
+  await dialog.getByText("Group booking", { exact: true }).click()
+  await expect(name).toHaveValue("Group contact")
+  await expect(email).toHaveValue("group@example.test")
+  await dialog.getByText("Individual booking", { exact: true }).click()
 })

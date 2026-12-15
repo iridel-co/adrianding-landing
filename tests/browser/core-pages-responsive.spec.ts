@@ -23,7 +23,7 @@ for (const width of [360, 768]) {
       ["20+", "Years in the training circuit"],
       ["20,000+", "Professionals trained"],
       ["Top 500", "PH companies trained"],
-      ["9+", "Industries served"],
+      ["15+", "Industries served"],
     ]) {
       const figure = stats
         .getByText(caption, { exact: true })

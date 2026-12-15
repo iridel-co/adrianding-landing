@@ -45,22 +45,30 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
     getPublicTestimonials(),
   ])
   const config = getIntakeConfig()
+  const query = await searchParams
   const workshop = workshopView(
     content,
-    "0920 900 7709",
+    "0998 886 2633",
     config,
-    (await searchParams)?.session,
+    query?.session,
     content.sessions.length === 0 && !content.lastSession
       ? (await getPublicWorkshops()).find((item) => item.slug === slug)
           ?.lastSession
       : undefined
   )
+  const groupPricing =
+    workshop.pricing && workshop.workshopSessionId && workshop.registrationOpen
+      ? {
+          ...workshop.pricing,
+          seatsLeft: workshop.seatsTotal ? workshop.seatsLeft : undefined,
+        }
+      : undefined
   return (
     <>
       <SiteNavbar />
       <main>
         <WorkshopHero workshop={workshop} />
-        <WorkshopOverview workshop={workshop} />
+        <WorkshopOverview workshop={workshop} groupPricing={groupPricing} />
         <WorkshopProof completed={workshop.status === "past"} />
         <WorkshopDetails workshop={workshop} />
         <WorkshopTestimonials
@@ -72,13 +80,15 @@ export default async function WorkshopPage({ params, searchParams }: Params) {
         {workshop.status === "past" ? (
           <PastCta workshop={workshop} />
         ) : (
-          <RegisterCta workshop={workshop} />
+          <RegisterCta workshop={workshop} groupPricing={groupPricing} />
         )}
         <TeamCta />
         {workshop.status !== "past" && <SupportBand />}
       </main>
       <SiteFooter />
-      {workshop.status === "open" && <StickyRegisterBar workshop={workshop} />}
+      {workshop.status === "open" && (
+        <StickyRegisterBar workshop={workshop} groupPricing={groupPricing} />
+      )}
     </>
   )
 }

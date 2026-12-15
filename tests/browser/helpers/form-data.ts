@@ -65,8 +65,8 @@ export async function fillRegistration(form: Locator) {
   await form.locator('input[name="phone"]').fill("0917 555 0148")
   await next(form, 2, 3)
   await form.locator('input[name="occupation"]').fill("Insurance advisor")
-  await chooseSelect(form, "Salary range (required)", "₱50,000 – ₱80,000")
   await form.locator('input[name="city"]').fill("Cebu City")
+  await chooseSelect(form, "Salary range (required)", "₱50,000 – ₱80,000")
   await next(form, 3, 3)
   await form.getByRole("checkbox").check()
   await backToStart(form, 3)
@@ -84,11 +84,16 @@ export async function fillInquiry(form: Locator) {
     .locator('input[name="role"]')
     .fill("Head of Learning & Development")
   await next(form, 3, 4)
-  await chooseSelect(
-    form,
-    "Preferred programme",
-    "Leadership Training & Development"
-  )
+  const programmes = form.getByRole("group", { name: "Signature programmes" })
+  const selected = programmes.getByRole("checkbox", { checked: true })
+  while (await selected.count()) await selected.first().locator("..").click()
+  await programmes
+    .getByRole("checkbox", {
+      name: "Leadership Training & Development",
+      exact: true,
+    })
+    .locator("..")
+    .click()
   await form
     .getByRole("checkbox", { name: "CMS Program 1", exact: true })
     .locator("..")
@@ -97,6 +102,7 @@ export async function fillInquiry(form: Locator) {
     form.getByRole("checkbox", { name: "CMS Program 1", exact: true })
   ).toBeChecked()
   await chooseSelect(form, "Number of attendees", "16 – 30 people")
+  await chooseSelect(form, "Training Duration", "Pocket (2 hours)")
   await chooseDate(form, "From", "2026-11-10")
   await chooseDate(form, "To (optional)", "2026-11-12")
   await form.locator('input[name="venue"]').fill("Our head office in Cebu City")

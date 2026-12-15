@@ -143,7 +143,9 @@ test.describe("Public CMS contracts @policy", () => {
     expect(missing.whatToExpect).toEqual(["Workshop details to be announced"])
     const defaultVenue = workshopView({
       ...detail,
-      sessions: [{ ...session, venueName: " ", city: "" }],
+      sessions: [
+        { ...session, venueName: " ", city: "", isRegistrationOpen: true },
+      ],
     })
     expect(workshopVenue(defaultVenue.venue, defaultVenue.city)).toBe(
       "Sample, Manila"

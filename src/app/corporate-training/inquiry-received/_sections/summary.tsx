@@ -1,10 +1,18 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Building2, CalendarDays, Layers, MapPin, Users } from "lucide-react"
+import {
+  Building2,
+  CalendarDays,
+  Clock,
+  Layers,
+  MapPin,
+  Users,
+} from "lucide-react"
 import { Reveal } from "@/app/_components/reveal"
 import { SplitReveal } from "@/app/_components/split-reveal"
 import { readReceipt, type CorporateReceipt } from "@/app/_lib/handoff"
+import { trainingDurations } from "@/lib/corporate-inquiry"
 
 const FIELDS = [
   {
@@ -12,6 +20,12 @@ const FIELDS = [
     icon: Building2,
     label: "Programme",
     fallback: "The programme closest to what the team needs",
+  },
+  {
+    key: "duration" as const,
+    icon: Clock,
+    label: "Training duration",
+    fallback: "The format and length you prefer",
   },
   {
     key: "attendees" as const,
@@ -49,7 +63,7 @@ export function InquirySummary() {
         <p className="text-muted-foreground mt-5 max-w-2xl leading-relaxed">
           {handoff
             ? "These are the details saved with your accepted inquiry. Contact the team if anything needs correcting."
-            : "These are the four things we ask for up front. They are enough to prepare properly for the call, and none of them are commitments."}
+            : "These details help us prepare for the call. You can discuss or change them with the team."}
         </p>
 
         <Reveal
@@ -57,7 +71,12 @@ export function InquirySummary() {
           className="mt-12 grid gap-8 sm:grid-cols-2 lg:mt-16 lg:gap-10"
         >
           {FIELDS.map((field) => {
-            const value = handoff?.[field.key]?.trim()
+            if (field.key === "duration" && handoff && !handoff.duration)
+              return null
+            const value =
+              field.key === "duration"
+                ? handoff?.duration && trainingDurations[handoff.duration]
+                : handoff?.[field.key]?.trim()
             const Icon = field.icon
             return (
               <div
@@ -82,9 +101,6 @@ export function InquirySummary() {
               </div>
             )
           })}
-          {/* Only renders when the visitor ticked at least one extra programme
-              — with no handoff or an empty list, the "four things we ask for"
-              copy above stays true. */}
           {handoff?.alsoInterested?.length ? (
             <div className="bg-muted/50 min-w-0 rounded-lg p-6 [overflow-wrap:anywhere] sm:col-span-2">
               <dl>

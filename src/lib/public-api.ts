@@ -47,6 +47,8 @@ export const getPublicFaqs = cache(() => read("faqs", publicFaqsSchema))
 export const getPublicWorkshops = cache(() =>
   read("workshops", publicWorkshopsSchema)
 )
+export const getWorkshopCatalogue = getPublicWorkshops
+
 export const getPublicWorkshop = cache(async (slug: string) => {
   try {
     return await read(

@@ -31,6 +31,40 @@ export const publicSessionSchema = z.object({
   venueMapUrl: nullableUrl,
   registrationCutoffAt: z.iso.datetime({ offset: true }).nullable(),
   price: publicPriceSchema,
+  groupDiscounts: z
+    .array(
+      z.object({
+        id: z.string(),
+        minApplicants: z.number().int().min(2),
+        maxApplicants: z.number().int().min(2).nullable(),
+        percent: z.number().min(0).max(100),
+      })
+    )
+    .optional(),
+  earlyBird: z
+    .union([
+      z
+        .object({
+          price: publicPriceSchema,
+          startsOn: date,
+          endsOn: date,
+        })
+        .transform(({ price, startsOn, endsOn }) => ({
+          centavos: price.centavos,
+          startsAt: new Date(`${startsOn}T00:00:00+08:00`).toISOString(),
+          // Portal includes the whole final day in Manila.
+          endsAt: new Date(
+            Date.parse(`${endsOn}T00:00:00+08:00`) + 86_400_000
+          ).toISOString(),
+        })),
+      z.object({
+        centavos: z.number().int().nonnegative(),
+        startsAt: z.iso.datetime({ offset: true }),
+        endsAt: z.iso.datetime({ offset: true }),
+      }),
+    ])
+    .optional()
+    .catch(undefined),
   capacity: z.number().int().nonnegative(),
   seatsLeft: z.number().int().nonnegative().optional(),
   status: z.enum(["open", "closed"]),

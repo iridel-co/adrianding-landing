@@ -1,3 +1,4 @@
+import type { GroupBookingPricing } from "./workshop-prices"
 import { workshopVenue } from "@/lib/public-workshops"
 import { WorkshopAvailabilityText } from "@/app/_components/workshop-availability-text"
 import { CtaBanner } from "@/components/common/cta-banner"
@@ -6,7 +7,13 @@ import { getWorkshopAvailability } from "@/lib/workshop-availability"
 import type { Workshop } from "@/lib/workshops"
 import { RegistrationDialog } from "./registration-dialog"
 
-export function RegisterCta({ workshop }: { workshop: Workshop }) {
+export function RegisterCta({
+  workshop,
+  groupPricing,
+}: {
+  workshop: Workshop
+  groupPricing?: GroupBookingPricing
+}) {
   const availability = getWorkshopAvailability(workshop)
   return (
     <div id="workshop-register-cta" className="relative overflow-hidden">
@@ -32,7 +39,13 @@ export function RegisterCta({ workshop }: { workshop: Workshop }) {
             </span>
           </>
         }
-        actions={<RegistrationDialog workshop={workshop} variant="secondary" />}
+        actions={
+          <RegistrationDialog
+            workshop={workshop}
+            groupPricing={groupPricing}
+            variant="secondary"
+          />
+        }
       />
     </div>
   )

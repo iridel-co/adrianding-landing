@@ -1,6 +1,9 @@
 import { z } from "zod"
 import { registrationAcceptedSchema } from "@/lib/registration"
-import { corporateInquiryAcceptedSchema } from "@/lib/corporate-inquiry"
+import {
+  corporateInquiryAcceptedSchema,
+  trainingDurationSchema,
+} from "@/lib/corporate-inquiry"
 
 const receiptFields = z.discriminatedUnion("kind", [
   z.object({
@@ -21,6 +24,7 @@ const receiptFields = z.discriminatedUnion("kind", [
     venue: z.string(),
     // Optional on older saved confirmations.
     alsoInterested: z.array(z.string()).optional(),
+    duration: trainingDurationSchema.optional(),
   }),
 ])
 
@@ -30,22 +34,33 @@ export function firstNameOf(fullName: string | undefined): string | null {
   return first ? first : null
 }
 
-// Only validated Portal acceptance can populate the current confirmation pages.
-const receiptSchema = z.discriminatedUnion("kind", [
-  receiptFields.options[0].extend({
-    accepted: z.literal(true),
-    workshopSessionId: z.uuid(),
-    workshopTitle: z.string(),
-    schedule: z.string(),
-    venue: z.string(),
-    price: z.string(),
-    result: registrationAcceptedSchema,
-  }),
-  receiptFields.options[1].extend({
-    accepted: z.literal(true),
-    result: corporateInquiryAcceptedSchema,
-  }),
-])
+// Sample receipts are identified separately from Portal acceptances.
+const receiptSchema = z
+  .discriminatedUnion("kind", [
+    receiptFields.options[0].extend({
+      accepted: z.literal(true),
+      workshopSessionId: z.uuid(),
+      workshopTitle: z.string(),
+      schedule: z.string(),
+      venue: z.string(),
+      price: z.string(),
+      sample: z.literal(true).optional(),
+      groupSize: z.number().int().min(2).optional(),
+      groupAttendees: z.array(z.string()).min(2).optional(),
+      result: registrationAcceptedSchema,
+    }),
+    receiptFields.options[1].extend({
+      accepted: z.literal(true),
+      result: corporateInquiryAcceptedSchema,
+    }),
+  ])
+  .transform((receipt) => {
+    if (receipt.kind !== "workshop") return receipt
+    // Older preview receipts stored attendee names instead of a headcount.
+    const { groupAttendees, ...workshop } = receipt
+    const groupSize = workshop.groupSize ?? groupAttendees?.length
+    return groupSize ? { ...workshop, groupSize } : workshop
+  })
 type Receipt = z.infer<typeof receiptSchema>
 export type WorkshopReceipt = Extract<Receipt, { kind: "workshop" }>
 export type CorporateReceipt = Extract<Receipt, { kind: "corporate" }>

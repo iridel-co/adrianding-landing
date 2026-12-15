@@ -128,15 +128,59 @@ const profile = {
 }
 
 export function cmsReply(url) {
+  const catalogue = workshops
   const path = url.pathname.replace(/^\/api\/public\//, "")
   const missing = {
     status: 404,
     body: { error: { code: "not_found", message: "Not found" } },
   }
   if (path.startsWith("workshops/")) {
-    const item = workshops.find(
+    const item = catalogue.find(
       (workshop) => workshop.slug === decodeURIComponent(path.slice(10))
     )
+    const expiredExample = path === "workshops/regular-rate-example"
+    if (!item && (path === "workshops/early-bird-example" || expiredExample)) {
+      const source = cmsReply(
+        new URL("/api/public/workshops/exceptional-salesmanship", url)
+      )
+      return {
+        status: 200,
+        body: {
+          ...source.body,
+          slug: expiredExample ? "regular-rate-example" : "early-bird-example",
+          sessions: [
+            {
+              ...session,
+              date: "2027-01-23",
+              endDate: "2027-01-23",
+              venueName: "Training venue to be confirmed",
+              city: "Cebu City",
+              registrationCutoffAt: "2027-01-22T18:00:00+08:00",
+              seatsLeft: 18,
+              earlyBird: {
+                price: { centavos: 550000, currency: "PHP", note: "" },
+                startsOn: "2026-12-01",
+                endsOn: expiredExample ? "2026-12-04" : "2026-12-15",
+              },
+              groupDiscounts: [
+                {
+                  id: "small_group",
+                  minApplicants: 5,
+                  maxApplicants: 9,
+                  percent: 5,
+                },
+                {
+                  id: "big_group",
+                  minApplicants: 10,
+                  maxApplicants: null,
+                  percent: 10,
+                },
+              ],
+            },
+          ],
+        },
+      }
+    }
     if (!item) return missing
     const { nextSession, ...course } = item
     const hasWorkshopDetails = Boolean(nextSession || item.lastSession)
@@ -163,7 +207,7 @@ export function cmsReply(url) {
         whatToExpect: nextSession ? ["CMS expectation"] : [],
         sessions: nextSession
           ? [
-              session,
+              nextSession,
               {
                 ...session,
                 id: "12345678-abcd-4000-8000-123456789abd",
@@ -185,7 +229,7 @@ export function cmsReply(url) {
   }
   const data = {
     profile,
-    workshops,
+    workshops: catalogue,
     programs,
     industries,
     clients,

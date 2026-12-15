@@ -16,7 +16,7 @@ export default async function WorkshopRegisteredPage({
 }) {
   const { slug } = await params
   const content = await getPublicWorkshop(slug)
-  const workshop = workshopView(content, "0920 900 7709")
+  const workshop = workshopView(content, "0998 886 2633")
   return (
     <>
       <SiteNavbar />

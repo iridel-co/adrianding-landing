@@ -1,6 +1,16 @@
 import { z } from "zod"
 
-// Corporate intake contract reviewed against Portal main at 775a13f.
+export const trainingDurations = {
+  keynote: "Keynote (1 hour)",
+  pocket: "Pocket (2 hours)",
+  half_day: "Half day (3–4 hours)",
+  full_day: "Full day (8 hours)",
+  two_days: "Two days (16 hours)",
+}
+export const trainingDurationSchema = z.enum(
+  Object.keys(trainingDurations) as (keyof typeof trainingDurations)[],
+  { error: "Select a preferred training duration." }
+)
 const requiredText = (max: number, min = 2, message?: string) =>
   z.string().trim().min(min, message).max(max)
 const optionalText = (max: number, message?: string) =>
@@ -39,6 +49,39 @@ const dateFields = z.object({
   targetDateTo: optionalDate,
   targetDateText: optionalText(200),
 })
+
+const optionalContactFields = {
+  fullName: z
+    .string()
+    .trim()
+    .max(200)
+    .refine(
+      (value) => value.length !== 1,
+      "Enter at least two characters for the contact person."
+    )
+    .optional(),
+  email: z
+    .string()
+    .trim()
+    .pipe(
+      z.union([corporateInquiryFieldsSchema.shape.email, z.literal("")], {
+        error: "Enter a valid work email.",
+      })
+    )
+    .optional(),
+  phone: z
+    .string()
+    .trim()
+    .pipe(
+      z.union([corporateInquiryFieldsSchema.shape.phone, z.literal("")], {
+        error: "Enter a contact number with 7 to 15 digits.",
+      })
+    )
+    .optional(),
+}
+
+export const corporateInquiryFormFieldsSchema =
+  corporateInquiryFieldsSchema.extend(optionalContactFields)
 
 function validateDates(
   input: z.infer<typeof dateFields>,
@@ -79,18 +122,59 @@ function validateDates(
 }
 
 export const corporateInquiryDatesSchema = dateFields.superRefine(validateDates)
-export const corporateInquiryAnswersSchema = corporateInquiryFieldsSchema
-  .extend(dateFields.shape)
-  .superRefine(validateDates)
-export const corporateInquiryRequestSchema =
-  corporateInquiryAnswersSchema.safeExtend({
+const legacyAnswers = corporateInquiryFieldsSchema.extend(dateFields.shape)
+const revisedAnswers = legacyAnswers.omit({ program: true }).extend({
+  ...optionalContactFields,
+  schemaVersion: z.literal(2),
+  programs: z
+    .array(requiredText(200, 1))
+    .min(1)
+    .max(20)
+    .refine(
+      (values) => new Set(values).size === values.length,
+      "Choose each programme once."
+    ),
+  duration: trainingDurationSchema,
+})
+export const corporateInquiryAnswersSchema = z.union([
+  legacyAnswers.superRefine(validateDates),
+  revisedAnswers.superRefine(validateDates),
+])
+export const corporateInquiryV2AnswersSchema =
+  revisedAnswers.superRefine(validateDates)
+
+export function corporateInquirySubmissionSchema(requireToken: boolean) {
+  const request = {
     website: z
       .string()
       .max(200)
       .refine((value) => value === "")
       .default(""),
-    turnstileToken: z.string().min(1).max(2048),
-  })
+    turnstileToken: z
+      .string()
+      .min(requireToken ? 1 : 0)
+      .max(2048),
+  }
+  return z.union([
+    legacyAnswers.extend(request).superRefine(validateDates),
+    revisedAnswers.extend(request).superRefine(validateDates),
+  ])
+}
+
+export const corporateInquiryRequestSchema =
+  corporateInquirySubmissionSchema(true)
+
+export function inquiryProgrammeDetails(answers: CorporateInquiryAnswers) {
+  if ("programs" in answers) {
+    const [program, ...alsoInterested] = answers.programs
+    return { program, alsoInterested, duration: answers.duration }
+  }
+  return {
+    program: answers.program,
+    alsoInterested: answers.alsoInterested,
+    duration: undefined,
+  }
+}
 export const corporateInquiryKeySchema = z
   .uuidv4()
   .transform((value) => value.toLowerCase())

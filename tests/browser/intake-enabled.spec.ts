@@ -45,6 +45,94 @@ test.describe("@policy local enabled intake", () => {
     ).toBeEnabled()
     return form
   }
+  test("group booking submits the attendees and receives a Portal reference", async ({
+    page,
+  }) => {
+    const submissions: {
+      key: string | undefined
+      body: Record<string, unknown>
+    }[] = []
+    await page.route("**/api/registrations", async (route) => {
+      if (route.request().method() !== "POST")
+        return route.fulfill({ headers: cors, status: 204 })
+      submissions.push({
+        key: route.request().headers()["idempotency-key"],
+        body: route.request().postDataJSON(),
+      })
+      if (submissions.length === 1) return route.abort()
+      await route.fulfill({
+        headers: cors,
+        status: 202,
+        json: { accepted: true, reference: "AD-GROUP-0042", isPaid: false },
+      })
+    })
+    await page.goto("/workshops/exceptional-salesmanship")
+    await page
+      .locator("#workshop-registration-card")
+      .getByRole("button", { name: "Reserve your seat" })
+      .click()
+    const dialog = page.getByRole("dialog", { name: "Reserve your seat" })
+    await dialog.getByText("Group booking", { exact: true }).click()
+    await dialog.getByLabel("Full name", { exact: true }).fill("Alex Reyes")
+    await dialog.getByLabel("Email", { exact: true }).fill("alex@example.test")
+    await dialog
+      .getByLabel("Mobile number", { exact: true })
+      .fill("09171234567")
+    const advance = () =>
+      dialog
+        .getByRole("button", { name: "Continue", exact: true })
+        .press("Enter")
+    await advance()
+    await dialog
+      .getByLabel("Occupation / role (optional)")
+      .fill("Sales manager")
+    await advance()
+    await dialog.getByRole("button", { name: "Add another person" }).click()
+    const editor = dialog.getByRole("table", { name: "Edit attendees" })
+    await editor.getByLabel("Full name", { exact: true }).fill("Mika Cruz")
+    await editor.getByLabel("Email", { exact: true }).fill("mika@example.test")
+    await editor
+      .getByLabel("Mobile number", { exact: true })
+      .fill("09171234568")
+    await advance()
+    await expect(
+      dialog.getByRole("table", { name: "Attendees" })
+    ).toContainText("Mika Cruz")
+    await expect(dialog.getByText("Estimated total")).toBeVisible()
+    const finish = dialog.getByRole("button", { name: "Finish", exact: true })
+    await finish.click()
+    await expect(dialog.getByRole("checkbox")).toBeFocused()
+    expect(submissions).toHaveLength(0)
+    await dialog.getByRole("checkbox").check()
+    await finish.click()
+    await expect.poll(() => submissions.length).toBe(1)
+    await expect(
+      dialog.getByRole("button", { name: "Back", exact: true })
+    ).toBeDisabled()
+    await finish.click()
+    await expect(page).toHaveURL(/\/registered$/)
+    await expect(page.getByText("AD-GROUP-0042", { exact: true })).toBeVisible()
+    expect(submissions[1].key).toBe(submissions[0].key)
+    expect(submissions[1].body).toMatchObject({
+      bookingType: "group",
+      workshopSessionId: "12345678-abcd-4000-8000-123456789abc",
+      pointPerson: {
+        fullName: "Alex Reyes",
+        email: "alex@example.test",
+        phone: "09171234567",
+        occupation: "Sales manager",
+      },
+      participants: [
+        {
+          fullName: "Mika Cruz",
+          email: "mika@example.test",
+          phone: "09171234568",
+        },
+      ],
+      consent: true,
+    })
+    expect(submissions[1].body).not.toHaveProperty("salaryRange")
+  })
   for (const width of [320, 1440])
     test(`verification layout, expiry and retry fit at ${width}px`, async ({
       page,
@@ -151,7 +239,7 @@ test.describe("@policy local enabled intake", () => {
     await expect(
       form.getByRole("button", { name: "Finish", exact: true })
     ).toBeEnabled()
-    await form.getByRole("button", { name: "Back", exact: true }).click()
+    await form.getByRole("button", { name: "Back", exact: true }).press("Enter")
     await expect(form.locator('input[name="occupation"]')).toHaveValue(
       "Insurance advisor"
     )
@@ -232,7 +320,9 @@ test.describe("@policy local enabled intake", () => {
           "You need to agree to continue."
         )
         expect(posted).toHaveLength(0)
-        await form.getByRole("button", { name: "Back", exact: true }).click()
+        await form
+          .getByRole("button", { name: "Back", exact: true })
+          .press("Enter")
         await expect(form.locator('input[name="occupation"]')).toHaveValue(
           "Insurance advisor"
         )
@@ -240,6 +330,14 @@ test.describe("@policy local enabled intake", () => {
           .getByRole("button", { name: "Continue", exact: true })
           .click()
         await consent.check()
+      } else {
+        await form
+          .getByRole("button", { name: "Back", exact: true })
+          .press("Enter")
+        await form.locator('input[name="occupation"]').clear()
+        await form
+          .getByRole("button", { name: "Continue", exact: true })
+          .click()
       }
       const rendersBeforeSubmit = await widgetRenderCount(page)
       await form.getByRole("checkbox", { name: /I agree/ }).press("Enter")
@@ -258,7 +356,7 @@ test.describe("@policy local enabled intake", () => {
       expect(posted).toHaveLength(1)
       expect(posted[0]).toMatchObject({
         workshopSessionId: "12345678-abcd-4000-8000-123456789abc",
-        occupation: "Insurance advisor",
+        occupation: full ? "Insurance advisor" : "N/A",
         consent: true,
         website: "",
       })
@@ -410,10 +508,23 @@ test.describe("@policy local enabled intake", () => {
       })
       if (mode === "pick")
         await form.locator('input[name="fullName"]').fill("Alex".repeat(40))
+      else
+        for (const field of ["fullName", "email", "phone"])
+          await form.locator(`input[name="${field}"]`).clear()
       await forward.click()
       if (mode === "pick")
         await form.locator('input[name="company"]').fill("Company".repeat(25))
       await forward.click()
+      const attendeeBox = await form
+        .getByRole("combobox", { name: "Number of attendees" })
+        .boundingBox()
+      const venueBox = await form
+        .getByRole("textbox", { name: "Possible venue" })
+        .boundingBox()
+      expect(attendeeBox).not.toBeNull()
+      expect(venueBox).not.toBeNull()
+      if (mode === "pick") expect(venueBox!.y).toBeGreaterThan(attendeeBox!.y)
+      else expect(venueBox!.x).toBeGreaterThan(attendeeBox!.x)
       if (mode === "pick")
         await form.locator('input[name="venue"]').fill("Venue".repeat(50))
       if (mode === "text") {
@@ -428,6 +539,11 @@ test.describe("@policy local enabled intake", () => {
       await expect(
         form.getByRole("button", { name: "Send inquiry" })
       ).toBeEnabled()
+      const review = form.locator("dl")
+      await expect(review.locator("dt").first()).toHaveText("Name")
+      await expect(
+        review.getByText("Training request", { exact: true })
+      ).toBeVisible()
       if (mode === "pick") {
         const consent = form.getByRole("checkbox", { name: /I agree/ })
         await consent.uncheck()
@@ -460,13 +576,16 @@ test.describe("@policy local enabled intake", () => {
           ).toBe(true)
       }
       expect(body).toMatchObject({
-        program: "Leadership Training & Development",
+        schemaVersion: 2,
+        programs: ["Leadership Training & Development", "CMS Program 1"],
+        duration: "pocket",
         consent: true,
         website: "",
       })
       expect(body).not.toHaveProperty("targetDate")
-      expect(body?.alsoInterested).toEqual(["CMS Program 1"])
+      expect(body?.alsoInterested).toEqual([])
       if (mode === "text") {
+        expect(body).toMatchObject({ fullName: "", email: "", phone: "" })
         expect(body).toHaveProperty("targetDateText", "Q1 2027, flexible")
         expect(body).not.toHaveProperty("targetDateFrom")
       } else {

@@ -37,7 +37,7 @@ export async function CorporateInquiryCta() {
             <CorporateInquiryForm
               intake={intake}
               programs={programs}
-              phone="0920 900 7709"
+              phone="0998 886 2633"
               email="coachadrianding@maximumimpact.online"
             />
           </Reveal>

@@ -20,8 +20,10 @@ import { useForm, type FieldErrors } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   UNSURE_PROGRAM,
+  toggleSignatureProgramme,
   ATTENDEE_BANDS,
   createSchema,
+  prepareInquiry,
   STEPS,
   type FormValues,
 } from "./inquiry-model"
@@ -37,6 +39,7 @@ import {
   corporateInquiryDates,
   corporateInquiryDatesSchema,
   corporateInquiryAnswersSchema,
+  inquiryProgrammeDetails,
 } from "@/lib/corporate-inquiry"
 import { cn } from "@/lib/utils"
 
@@ -125,6 +128,7 @@ export function CorporateInquiryForm({
     const recovered = corporateInquiryAnswersSchema.safeParse(answers)
     if (!recovered.success) return
     const saved = recovered.data
+    const selection = inquiryProgrammeDetails(saved)
     const from = saved.targetDateFrom ?? ""
     const to = saved.targetDateTo ?? ""
     setDateMode(saved.targetDateText ? "text" : "pick")
@@ -134,9 +138,10 @@ export function CorporateInquiryForm({
       ...saved,
       attendees: ATTENDEE_BANDS.find((band) => band === saved.attendees),
       program:
-        programs.find((item) => item.title === saved.program)?.slug ??
+        programs.find((item) => item.title === selection.program)?.slug ??
         UNSURE_PROGRAM,
-      alsoInterested: saved.alsoInterested.flatMap((title) => {
+      duration: selection.duration,
+      alsoInterested: selection.alsoInterested.flatMap((title) => {
         const item = programs.find((program) => program.title === title)
         return item ? [item.slug] : []
       }),
@@ -144,12 +149,13 @@ export function CorporateInquiryForm({
     })
   }, [answers, programs, reset])
 
-  const toggleAlso = (title: string) => {
-    setValue(
-      "alsoInterested",
-      also.includes(title) ? also.filter((t) => t !== title) : [...also, title],
-      { shouldDirty: true }
-    )
+  const toggleAlso = (slug: string) => {
+    const selected = toggleSignatureProgramme(primary, also, slug)
+    setValue("program", selected.primary, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue("alsoInterested", selected.extra, { shouldDirty: true })
   }
 
   const applyProgram = (key: string, focus: boolean) => {
@@ -213,8 +219,6 @@ export function CorporateInquiryForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [primary])
 
-  // If the visitor changes the select away from the prefilled programme by
-  // hand, the confirmation line is no longer accurate — drop it.
   useEffect(() => {
     if (prefilled && primary !== prefilled) setPrefilled(null)
   }, [primary, prefilled])
@@ -292,31 +296,20 @@ export function CorporateInquiryForm({
       return
     }
     if ((intake.turnstileEnabled && !token) || submitting) return
-    const {
-      targetDate: _targetDate,
-      program,
-      alsoInterested,
-      ...fields
-    } = values
-    const payload = corporateInquiryAnswersSchema.safeParse(
-      (locked ? answers : null) ?? {
-        ...fields,
-        program:
-          programs.find((item) => item.slug === program)?.title ??
-          (program === UNSURE_PROGRAM ? UNSURE_PROGRAM : ""),
-        alsoInterested: (alsoInterested ?? []).flatMap((slug) => {
-          const match = programs.find((item) => item.slug === slug)
-          return match ? [match.title] : []
-        }),
-        ...corporateInquiryDates(selectedDates()),
-      }
-    )
+    const payload =
+      locked && answers
+        ? corporateInquiryAnswersSchema.safeParse(answers)
+        : prepareInquiry(values, programs, selectedDates())
     if (!payload.success) {
       const invalid: FieldErrors<FormValues> = {}
       for (const issue of payload.error.issues) {
         const name = String(issue.path[0])
         const field = (
-          name.startsWith("targetDate") ? "targetDate" : name
+          name.startsWith("targetDate")
+            ? "targetDate"
+            : name === "programs"
+              ? "program"
+              : name
         ) as keyof FormValues
         if (!STEPS.some((item) => item.fields.includes(field))) continue
         const error = { type: "validate", message: issue.message }
@@ -329,23 +322,22 @@ export function CorporateInquiryForm({
     let completed = false
     try {
       const result = await submit(
-        (locked ? answers : null) ?? payload.data,
+        payload.data,
         token ?? "",
         websiteRef.current?.value ?? ""
       )
       if (!result?.accepted) return
       completed = true
-      const saved = corporateInquiryAnswersSchema.parse(
-        (locked ? answers : null) ?? payload.data
-      )
+      const saved = payload.data
+      const selection = inquiryProgrammeDetails(saved)
       saveReceipt({
         kind: "corporate",
         accepted: true,
         result: { accepted: true },
-        fullName: saved.fullName,
-        email: saved.email,
+        fullName: saved.fullName ?? "",
+        email: saved.email ?? "",
         company: saved.company,
-        program: saved.program,
+        ...selection,
         attendees: saved.attendees,
         venue: saved.venue,
         targetDate:
@@ -354,7 +346,6 @@ export function CorporateInquiryForm({
             saved.targetDateFrom ?? "",
             saved.targetDateTo ?? ""
           ),
-        alsoInterested: saved.alsoInterested,
       })
       router.push("/corporate-training/inquiry-received")
     } finally {
@@ -440,7 +431,10 @@ export function CorporateInquiryForm({
       <div ref={paneRef} inert={locked} className="mt-6 space-y-5">
         {step === 0 && (
           <>
-            <Field label="Full name" error={errors.fullName?.message}>
+            <Field
+              label="Full name (optional)"
+              error={errors.fullName?.message}
+            >
               {(control) => (
                 <Input
                   {...control}
@@ -450,7 +444,7 @@ export function CorporateInquiryForm({
                 />
               )}
             </Field>
-            <Field label="Work email" error={errors.email?.message}>
+            <Field label="Work email (optional)" error={errors.email?.message}>
               {(control) => (
                 <Input
                   {...control}
@@ -461,7 +455,10 @@ export function CorporateInquiryForm({
                 />
               )}
             </Field>
-            <Field label="Contact number" error={errors.phone?.message}>
+            <Field
+              label="Contact number (optional)"
+              error={errors.phone?.message}
+            >
               {(control) => (
                 <Input
                   {...control}
@@ -487,7 +484,7 @@ export function CorporateInquiryForm({
                 />
               )}
             </Field>
-            <Field label="Your role" error={errors.role?.message}>
+            <Field label="Designation" error={errors.role?.message}>
               {(control) => (
                 <Input
                   {...control}
@@ -530,6 +527,7 @@ export function CorporateInquiryForm({
                 if (saved.success) {
                   return {
                     ...saved.data,
+                    ...inquiryProgrammeDetails(saved.data),
                     targetDate:
                       saved.data.targetDateText ||
                       composeDateRange(

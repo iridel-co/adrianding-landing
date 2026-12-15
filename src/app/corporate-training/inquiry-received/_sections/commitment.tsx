@@ -22,11 +22,11 @@ export function InquiryCommitment() {
         <Reveal>
           <div className="bg-brand text-brand-foreground rounded-xl p-8 sm:p-10 lg:p-14">
             <h2 className="font-serif text-[2rem] leading-[1.08] tracking-[-0.02em] sm:text-[2.75rem] lg:text-[3.25rem]">
-              You&rsquo;ll hear back within 2 business days.
+              We aim to reply within 2 business days.
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80 lg:text-lg">
-              From a person who has read what you sent — not an autoresponder,
-              and not a generic brochure. Here is what that looks like.
+              If you left contact details, the team will use them to follow up
+              on your inquiry.
             </p>
 
             <div className="mt-10 grid gap-6 sm:grid-cols-3 lg:gap-8">
@@ -34,7 +34,7 @@ export function InquiryCommitment() {
                 icon={Mail}
                 label="First reply"
                 value="Within 2 business days"
-                detail="An email from the team with first thoughts on your programme and a couple of questions."
+                detail="The team follows up with first thoughts on your programme and a couple of questions."
               />
               <Item
                 icon={CalendarClock}
@@ -45,9 +45,9 @@ export function InquiryCommitment() {
               <Item
                 icon={Phone}
                 label="Need it sooner?"
-                value="0920 900 7709"
+                value="0998 886 2633"
                 detail="Call or text and say it's time-sensitive — we'll move it up the queue."
-                href="tel:+639209007709"
+                href="tel:+639988862633"
               />
             </div>
 
@@ -58,8 +58,8 @@ export function InquiryCommitment() {
                   Nothing else is needed from you right now.
                 </span>{" "}
                 If anything in your inquiry changes — the headcount, the date,
-                the budget holder — just reply to the acknowledgment email and
-                we&rsquo;ll work from the new version.
+                the budget holder — reply to your acknowledgment email or
+                contact the team directly.
               </span>
             </p>
           </div>

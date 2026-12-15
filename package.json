@@ -19,7 +19,7 @@
     "quality:ci": "npm run quality -- --all --stage=handoff",
     "test:quality": "node --test scripts/quality/*.test.mjs",
     "quality:inspect": "node scripts/quality/inspect.mjs",
-    "check:build": "npm run build && npm run check:og",
+    "check:build": "node scripts/quality/browser.mjs --build-check",
     "test:browser": "node scripts/quality/browser.mjs",
     "check:source-size": "node scripts/quality/source-size.mjs"
   },

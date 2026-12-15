@@ -13,11 +13,13 @@ export function FormField({
   label,
   error,
   describedBy,
+  labelClassName,
   children,
 }: {
   label: string
   error?: string
   describedBy?: string
+  labelClassName?: string
   children: (control: FormControlProps) => ReactNode
 }) {
   const id = useId()
@@ -27,7 +29,9 @@ export function FormField({
     undefined
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={labelClassName}>
+        {label}
+      </Label>
       {children({
         id,
         "aria-invalid": Boolean(error),

@@ -1,3 +1,4 @@
+import type { GroupBookingPricing } from "./workshop-prices"
 import { workshopVenue } from "@/lib/public-workshops"
 import { WorkshopAvailabilityText } from "@/app/_components/workshop-availability-text"
 import { CalendarDays, Check, MapPin, Tag } from "lucide-react"
@@ -6,6 +7,7 @@ import { PrimerPlayer } from "@/app/_components/primer-player"
 import { TrustLogos } from "@/app/_components/trust-logos"
 import { getWorkshopAvailability } from "@/lib/workshop-availability"
 import type { workshopView } from "@/lib/workshop-view"
+import { WorkshopPricing } from "./workshop-pricing"
 import { RegistrationDialog } from "./registration-dialog"
 
 /**
@@ -19,8 +21,10 @@ import { RegistrationDialog } from "./registration-dialog"
  */
 export function WorkshopOverview({
   workshop,
+  groupPricing,
 }: {
   workshop: ReturnType<typeof workshopView>
+  groupPricing?: GroupBookingPricing
 }) {
   const availability = getWorkshopAvailability(workshop)
 
@@ -31,7 +35,7 @@ export function WorkshopOverview({
       </p>
 
       <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           {workshop.outcomes.length > 0 && (
             <>
               <h2 className="text-sm font-semibold tracking-[0.1em] uppercase">
@@ -57,11 +61,19 @@ export function WorkshopOverview({
               label="Where"
               value={workshopVenue(workshop.venue, workshop.city)}
             />
-            {(workshop.status !== "past" ||
-              workshop.price !== "Contact us for pricing") && (
-              <Meta icon={Tag} label="Investment" value={workshop.price} />
-            )}
+            {!workshop.pricing?.earlyBird &&
+              (workshop.status !== "past" ||
+                workshop.price !== "Contact us for pricing") && (
+                <Meta icon={Tag} label="Investment" value={workshop.price} />
+              )}
           </dl>
+          {workshop.pricing?.earlyBird && (
+            <WorkshopPricing
+              regular={workshop.pricing.regular}
+              earlyBird={workshop.pricing.earlyBird}
+              groupDiscounts={workshop.pricing.groupDiscounts}
+            />
+          )}
         </div>
 
         {workshop.status === "open" && (
@@ -87,6 +99,7 @@ export function WorkshopOverview({
             <RegistrationDialog
               workshop={workshop}
               triggerLabel="Reserve your seat"
+              groupPricing={groupPricing}
               className="mt-2 w-full"
             />
 

@@ -10,13 +10,13 @@ import type { PublicProgram } from "@/lib/public-content"
 import { FormField as Field } from "@/app/_components/form-field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { AlsoInterested } from "./also-interested"
+import { SignatureProgrammes } from "./signature-programmes"
 import { InquiryDatePicker } from "./inquiry-date-picker"
+import { ATTENDEE_BANDS, type FormValues } from "./inquiry-model"
 import {
-  ATTENDEE_BANDS,
-  UNSURE_PROGRAM,
-  type FormValues,
-} from "./inquiry-model"
+  trainingDurationSchema,
+  trainingDurations,
+} from "@/lib/corporate-inquiry"
 
 type Props = Pick<UseFormReturn<FormValues>, "control" | "register"> & {
   programs: Pick<PublicProgram, "slug" | "title">[]
@@ -47,10 +47,10 @@ export function InquiryScheduleFields({
 }: Props) {
   return (
     <>
-      <Field label="Preferred programme" error={errors.program?.message}>
+      <Field label="Training Duration" error={errors.duration?.message}>
         {(input) => (
           <Controller
-            name="program"
+            name="duration"
             control={control}
             render={({ field }) => (
               <FormSelect
@@ -60,45 +60,65 @@ export function InquiryScheduleFields({
                 value={field.value}
                 onValueChange={field.onChange}
                 onBlur={field.onBlur}
-                placeholder="Select a programme"
-                options={[
-                  { value: UNSURE_PROGRAM, label: UNSURE_PROGRAM },
-                  ...programs.map((p) => ({ value: p.slug, label: p.title })),
-                ]}
-              />
-            )}
-          />
-        )}
-      </Field>
-      <AlsoInterested
-        programs={programs}
-        primary={primary}
-        selected={also}
-        onToggle={toggleAlso}
-      />
-      <Field label="Number of attendees" error={errors.attendees?.message}>
-        {(input) => (
-          <Controller
-            name="attendees"
-            control={control}
-            render={({ field }) => (
-              <FormSelect
-                {...input}
-                ref={field.ref}
-                name={field.name}
-                value={field.value}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                placeholder="Select a range"
-                options={ATTENDEE_BANDS.map((value) => ({
+                placeholder="Select a preferred training duration"
+                options={trainingDurationSchema.options.map((value) => ({
                   value,
-                  label: value + " people",
+                  label: trainingDurations[value],
                 }))}
               />
             )}
           />
         )}
       </Field>
+      <Controller
+        name="program"
+        control={control}
+        render={({ field }) => (
+          <SignatureProgrammes
+            programs={programs}
+            primary={primary}
+            selected={also}
+            onToggle={toggleAlso}
+            error={errors.program?.message}
+            inputRef={field.ref}
+          />
+        )}
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Number of attendees" error={errors.attendees?.message}>
+          {(input) => (
+            <Controller
+              name="attendees"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  {...input}
+                  ref={field.ref}
+                  name={field.name}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder="Select a range"
+                  options={ATTENDEE_BANDS.map((value) => ({
+                    value,
+                    label: value + " people",
+                  }))}
+                />
+              )}
+            />
+          )}
+        </Field>
+        <Field label="Possible venue" error={errors.venue?.message}>
+          {(control) => (
+            <Input
+              {...control}
+              className="h-12 text-base"
+              placeholder="e.g. Our Cebu office, or a hotel you arrange"
+              {...register("venue")}
+            />
+          )}
+        </Field>
+      </div>
       <Controller
         name="targetDate"
         control={control}
@@ -115,16 +135,6 @@ export function InquiryScheduleFields({
           />
         )}
       />
-      <Field label="Possible venue" error={errors.venue?.message}>
-        {(control) => (
-          <Input
-            {...control}
-            className="h-12 text-base"
-            placeholder="e.g. Our Cebu office, or a hotel you arrange"
-            {...register("venue")}
-          />
-        )}
-      </Field>
       <Field
         label="Anything else we should know? (optional)"
         error={errors.context?.message}

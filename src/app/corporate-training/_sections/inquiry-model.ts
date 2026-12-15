@@ -1,6 +1,12 @@
 import { z } from "zod"
 import type { PublicProgram } from "@/lib/public-content"
-import { corporateInquiryFieldsSchema } from "@/lib/corporate-inquiry"
+import {
+  corporateInquiryFormFieldsSchema,
+  corporateInquiryDates,
+  corporateInquiryV2AnswersSchema,
+  trainingDurationSchema,
+  type CorporateDateSelection,
+} from "@/lib/corporate-inquiry"
 
 export const UNSURE_PROGRAM = "Not sure yet — help us scope it"
 
@@ -12,11 +18,12 @@ export const ATTENDEE_BANDS = [
   "More than 100",
 ] as const
 
-export const schema = corporateInquiryFieldsSchema.extend({
+export const schema = corporateInquiryFormFieldsSchema.extend({
+  duration: trainingDurationSchema,
   program: z
-    .string({ error: "Pick the closest programme." })
+    .string({ error: "Select at least one programme." })
     .trim()
-    .min(1, "Pick the closest programme.")
+    .min(1, "Select at least one programme.")
     .max(200),
   attendees: z.enum(ATTENDEE_BANDS, { message: "Roughly how many people?" }),
   targetDate: z
@@ -54,6 +61,24 @@ export const createSchema = (
 
 export type FormValues = z.infer<typeof schema>
 
+export function prepareInquiry(
+  { targetDate: _targetDate, program, alsoInterested, ...fields }: FormValues,
+  programmes: Pick<PublicProgram, "slug" | "title">[],
+  dates: CorporateDateSelection
+) {
+  const titles = [program, ...(alsoInterested ?? [])].flatMap((slug) => {
+    if (slug === UNSURE_PROGRAM) return [slug]
+    const match = programmes.find((item) => item.slug === slug)
+    return match ? [match.title] : []
+  })
+  return corporateInquiryV2AnswersSchema.safeParse({
+    ...fields,
+    schemaVersion: 2,
+    programs: [...new Set(titles)],
+    ...corporateInquiryDates(dates),
+  })
+}
+
 export const STEPS: { title: string; fields: (keyof FormValues)[] }[] = [
   { title: "Your details", fields: ["fullName", "email", "phone"] },
   { title: "Your company", fields: ["company", "role"] },
@@ -62,6 +87,7 @@ export const STEPS: { title: string; fields: (keyof FormValues)[] }[] = [
     fields: [
       "program",
       "alsoInterested",
+      "duration",
       "attendees",
       "targetDate",
       "venue",
@@ -70,3 +96,19 @@ export const STEPS: { title: string; fields: (keyof FormValues)[] }[] = [
   },
   { title: "Confirm", fields: ["consent"] },
 ]
+
+export function toggleSignatureProgramme(
+  primary: string,
+  extra: string[],
+  slug: string
+) {
+  if (slug === UNSURE_PROGRAM)
+    return { primary: primary === slug ? "" : slug, extra: [] }
+  const selected = [primary, ...extra].filter(
+    (value) => value && value !== UNSURE_PROGRAM
+  )
+  const [nextPrimary = "", ...nextExtra] = selected.includes(slug)
+    ? selected.filter((value) => value !== slug)
+    : [...selected, slug]
+  return { primary: nextPrimary, extra: nextExtra }
+}

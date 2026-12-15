@@ -1,5 +1,110 @@
 # Website Design and Core Pages Delivery Plan
 
+### Workshop registration release
+
+The catalogue uses Portal workshop data. The website submits individual and
+group registrations to POST /api/registrations using Portal’s idempotency and
+Turnstile contract. The group payload separates the point person from the
+other attendees. The review displays an estimate and Portal’s payment email
+provides the final total. The former preview flags, sample workshop cards,
+sample contact buttons and simulated expiry controls are removed.
+
+Local fixtures verified group consent, the attendee payload, retries with
+the same idempotency key, a Portal reference, and individual and corporate
+intake regressions. The hosted Portal accepts preflight requests from the
+apex domain and rejects the www origin.
+
+### Group booking review and drafts
+
+Both booking types share contact and details steps, with salary range shown
+only for individuals. Groups add attendees in Step 3. The final group step
+shows the attendee list, workshop details, and price together.
+
+The attendee step uses editable rows with the point person first. From six
+through nine selected seats, the form shows how many more reach the 10% tier
+when the session has enough seats.
+
+The Step 3 preview puts the point person and attendees in one contact table
+and reuses the workshop, schedule and venue review. Individual and group
+contact drafts are independent. Seven Chromium checks passed, including
+attendee details, offer expiry and switching between booking types.
+
+### Corporate Training inquiry layout
+
+The website reads the shared Home and Corporate Training logo roster from
+Portal’s public clients endpoint. The logo roster reflects published CMS entries.
+Portal supplies company names, artwork and industry filters.
+Corporate inquiries use optional contact fields, the Designation label and
+Portal’s version 2 payload. Individual workshop registration sends “N/A” for
+a blank occupation. Workshop pricing reads Portal’s group discount tiers and
+treats the last day of an Early Bird offer as inclusive in Manila.
+Local browser checks verified the CMS filters, Early Bird transition and mocked submissions for individual, group and corporate forms.
+
+Cedric’s review uses the Home programme stack on Corporate Training and keeps
+the approved duration carousel. The inquiry adds a duration dropdown and sends
+the Portal’s version 2 payload with the selected programme titles and duration.
+Older pending inquiries retain their original payload for retry. Both form
+footers use 0998 886 2633. Home and About show 15+ industries served.
+
+Workshop reviews place the workshop above the registrant details or attendee
+table. The individual review shows occupation and places the unboxed price
+and non-refundable note at the top right of the workshop card. The peso sign
+uses the same font treatment as the workshop pricing cards.
+The group review places the crossed-out subtotal and discounted total side
+by side, with the non-refundable note underneath. The rate label and amount
+update when an Early Bird offer ends.
+
+Focused local checks passed on desktop and mobile Chromium and mobile WebKit,
+including the primary contact links, both mock workshop bookings with no
+registration requests, and the regular-rate transition. The registration
+trigger waits for hydration so the first tap opens the dialog. Enabled
+inquiry tests also passed with intercepted Portal responses. The full quality
+command stopped at formatting in existing untracked `.tmp` scripts.
+
+The request step pairs attendee count and venue on wider screens. The date
+controls span the form. The inquiry review puts contact and company details
+first and separates the training request with a divider in the existing card.
+The public page lists training durations in ascending order and uses the
+formal two-hour Pocket duration. Desktop and mobile Chromium checks passed.
+The inquiry uses one Signature programmes checklist. It sends the first
+selection as the preferred programme and the rest as additional interests.
+Local form-layout and intake browser checks passed.
+
+### Shared registration controls
+
+The local group preview uses the same contact fields and footer as individual
+registration. Booking-type radios reuse the animated selection tile from the
+corporate inquiry form.
+
+### Booking type in the registration stepper
+
+The fixture-backed dialog uses one stepper. Step 1 pairs the existing contact
+fields with mutually exclusive Individual booking and Group booking options.
+The individual path uses the existing About you fields. The group path shows
+separately expandable attendee details before review. Six focused Chromium
+layout and interaction checks passed, including the Early Bird expiry popup.
+
+### Embedded group booking preview
+
+The existing workshop reservation dialog offers the current individual form
+and a group preview on the local fixture page. The preview reuses shared form,
+accordion, dialog and review components and simulates confirmation and an
+Early Bird expiry. The Webpack fixture build and six Chromium workshop layout
+checks passed, including reviewing the new total after the expiry notice.
+
+### Workshop Early Bird pricing
+
+The workshop detail uses separate rate and comparison cards when the public
+session provides an optional Early Bird amount and offer window. The card
+updates the active rate at the offer cutoff. Sessions without promotional data
+retain the single-fee display. The Portal still owns booking prices and must
+publish the offer fields before the new panel appears against live session data.
+
+Formatting, source size, lint and types passed. The standard build stopped
+at the Turbopack CSS worker. The Webpack fixture build and all five focused
+Chromium workshop layout checks passed, including the cutoff transition and
+320px containment.
+
 ### Workshop card title wrapping
 
 Upcoming and past card titles can wrap long unbroken names. The local CMS
@@ -1264,3 +1369,10 @@ FAQ captures were visually inspected at 1440px and 390px: accordion bounds are
 768px wide with 336px viewport margins and 342px wide with 24px margins,
 respectively. Existing OG image lint warnings remain. No publication, hosted or
 physical-device verification is claimed.
+
+### Solo portraits — 2026-11-10
+
+Cropped the supplied homepage hero, quote cutout, and shared About portrait
+against the corresponding deployed images. The quote replacement retains its
+supplied chair silhouette. Local desktop About framing was visually checked,
+and the local optimizer returned the new crop dimensions for all three assets.

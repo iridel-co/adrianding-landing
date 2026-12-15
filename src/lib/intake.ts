@@ -1,12 +1,12 @@
 import { z } from "zod"
 import {
   corporateInquiryAnswersSchema,
-  corporateInquiryRequestSchema,
+  corporateInquirySubmissionSchema,
   corporateInquiryAcceptedSchema,
 } from "./corporate-inquiry"
 import {
-  registrationAnswersSchema,
-  registrationRequestSchema,
+  workshopRegistrationAnswersSchema,
+  registrationSubmissionSchema,
   registrationAcceptedSchema,
 } from "./registration"
 
@@ -60,7 +60,7 @@ class IntakeError extends Error {
 function answersFor(kind: IntakeKind, input: unknown) {
   return (
     kind === "registration"
-      ? registrationAnswersSchema
+      ? workshopRegistrationAnswersSchema
       : corporateInquiryAnswersSchema
   ).parse(input) as Record<string, unknown>
 }
@@ -74,14 +74,14 @@ async function post(
   send: typeof fetch
 ) {
   const schema =
-    kind === "registration"
-      ? registrationRequestSchema
-      : corporateInquiryRequestSchema
-  const request = (
-    config.turnstileEnabled
-      ? schema
-      : schema.safeExtend({ turnstileToken: z.string().max(2048) })
-  ).safeParse({ ...answers, website, turnstileToken: token })
+    kind === "corporate"
+      ? corporateInquirySubmissionSchema(config.turnstileEnabled)
+      : registrationSubmissionSchema(config.turnstileEnabled)
+  const request = schema.safeParse({
+    ...answers,
+    website,
+    turnstileToken: token,
+  })
   if (!request.success) throw new IntakeError("invalid_submission", false)
   const body = JSON.stringify(request.data)
   if (new TextEncoder().encode(body).byteLength > 65536)

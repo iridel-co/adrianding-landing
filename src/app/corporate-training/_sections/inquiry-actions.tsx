@@ -28,7 +28,7 @@ export function InquiryActions({
           <span>
             Rather talk it through? Call or text{" "}
             <a
-              href={`tel:${phone}`}
+              href={`tel:${phone.replace(/[^+\d]/g, "")}`}
               className="hover:text-foreground font-medium whitespace-nowrap underline"
             >
               {phone}

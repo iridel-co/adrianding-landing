@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+import { GroupBookingBadge } from "./group-booking-badge"
 import { workshopVenue } from "@/lib/public-workshops"
 import { CalendarDays, Check, MapPin, Tag } from "lucide-react"
 import { Reveal } from "@/app/_components/reveal"
@@ -11,7 +13,13 @@ import type { Workshop } from "@/lib/workshops"
  * so the two read as one document.
  */
 
-export function RegisteredExpect({ workshop }: { workshop: Workshop }) {
+export function RegisteredExpect({
+  workshop,
+  groupSize,
+}: {
+  workshop: Workshop
+  groupSize?: number
+}) {
   return (
     <section className="bg-background py-16 lg:py-24">
       <div className="mx-auto max-w-5xl px-6 sm:px-8">
@@ -44,7 +52,16 @@ export function RegisteredExpect({ workshop }: { workshop: Workshop }) {
                 label="Where"
                 value={workshopVenue(workshop.venue, workshop.city)}
               />
-              <Meta icon={Tag} label="Investment" value={workshop.price} />
+              <Meta
+                icon={Tag}
+                label="Investment"
+                value={
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span>{workshop.price}</span>
+                    {groupSize && <GroupBookingBadge count={groupSize} />}
+                  </span>
+                }
+              />
             </dl>
 
             <div className="bg-muted/50 rounded-lg p-6">
@@ -74,7 +91,7 @@ function Meta({
 }: {
   icon: typeof CalendarDays
   label: string
-  value: string
+  value: ReactNode
 }) {
   return (
     <div>

@@ -58,8 +58,9 @@ export function InquiryReceived() {
             {handoff ? (
               <>
                 Your inquiry was saved{company ? ` for ${company}` : ""}.
-                Requester and team email jobs were queued; delivery is not
-                confirmed here.
+                {handoff.email
+                  ? " Check the email address you provided for an acknowledgment."
+                  : " To follow up, contact the team at the number below."}
               </>
             ) : (
               <>

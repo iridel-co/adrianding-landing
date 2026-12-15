@@ -66,7 +66,9 @@
         "^(src|public)/",
         "^next\\.config\\.",
         "^postcss\\.config\\.",
-        "^scripts/check-og\\.mjs$"
+        "^scripts/check-og\\.mjs$",
+        "^scripts/quality/browser\\.mjs$",
+        "^tests/fixtures/"
       ]
     },
     {

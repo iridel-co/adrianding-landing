@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { fillInquiry, chooseSelect, chooseDate } from "./helpers/form-data"
+import { fillInquiry, chooseDate } from "./helpers/form-data"
 
 for (const width of [360, 768]) {
   test(`@layout Corporate inquiry preview remains editable without submitting at ${width}px`, async ({
@@ -12,13 +12,19 @@ for (const width of [360, 768]) {
     })
     await page.goto("/corporate-training?program=cms-program-2#inquiry")
     const form = page.locator("form")
+    await expect(
+      form.getByRole("link", { name: "0998 886 2633" })
+    ).toHaveAttribute("href", "tel:09988862633")
     await expect(form.getByText(/Enquiring about CMS Program 2/)).toBeVisible()
     await expect(form.getByRole("status")).toContainText(
       "Online inquiries are currently unavailable"
     )
     const forward = form.getByRole("button", { name: "Continue", exact: true })
     await forward.click()
-    await expect(form.getByText("Please enter your full name.")).toBeVisible()
+    await expect(
+      form.getByRole("heading", { name: /Step 2 of 4/ })
+    ).toBeFocused()
+    await form.getByRole("button", { name: "Back", exact: true }).click()
     await fillInquiry(form)
     for (const step of [2, 3]) {
       await forward.click()
@@ -27,9 +33,22 @@ for (const width of [360, 768]) {
       ).toBeFocused()
     }
     await expect(
-      form.getByLabel("Preferred programme", { exact: true })
-    ).toHaveText("Leadership Training & Development")
-    await chooseSelect(form, "Preferred programme", "CMS Program 2")
+      form.getByRole("checkbox", {
+        name: "Leadership Training & Development",
+        exact: true,
+      })
+    ).toBeChecked()
+    await form
+      .getByRole("checkbox", { name: "CMS Program 2", exact: true })
+      .locator("..")
+      .click()
+    await form
+      .getByRole("checkbox", {
+        name: "Leadership Training & Development",
+        exact: true,
+      })
+      .locator("..")
+      .click()
     await chooseDate(form, "From", "2026-11-13")
     await forward.click()
     await expect(
@@ -67,8 +86,8 @@ for (const width of [360, 768]) {
     ).toBeNull()
     await form.getByRole("button", { name: "Back", exact: true }).click()
     await expect(
-      form.getByLabel("Preferred programme", { exact: true })
-    ).toHaveText("CMS Program 2")
+      form.getByRole("checkbox", { name: "CMS Program 2", exact: true })
+    ).toBeChecked()
   })
 }
 
@@ -77,7 +96,9 @@ test("@layout Corporate inquiry review wraps long values", async ({ page }) => {
   await page.goto("/corporate-training#inquiry")
   const form = page.locator("form")
   await fillInquiry(form)
-  await form.getByLabel("Full name", { exact: true }).fill("Alex".repeat(40))
+  await form
+    .getByLabel("Full name (optional)", { exact: true })
+    .fill("Alex".repeat(40))
   await form.getByRole("button", { name: "Continue", exact: true }).click()
   await form.getByLabel("Company", { exact: true }).fill("Company".repeat(28))
   await form.getByRole("button", { name: "Continue", exact: true }).click()
@@ -100,17 +121,23 @@ test("Form dropdowns preserve the sticky header and scroll position", async ({
   await page.goto("/corporate-training#inquiry")
   const form = page.locator("form")
   await expect(form).toHaveAttribute("aria-busy", "false")
-  await form.getByLabel("Full name", { exact: true }).fill("Ana Reviewer")
-  await form.getByLabel("Work email", { exact: true }).fill("ana@example.com")
-  await form.getByLabel("Contact number", { exact: true }).fill("0917 555 0132")
+  await form
+    .getByLabel("Full name (optional)", { exact: true })
+    .fill("Ana Reviewer")
+  await form
+    .getByLabel("Work email (optional)", { exact: true })
+    .fill("ana@example.com")
+  await form
+    .getByLabel("Contact number (optional)", { exact: true })
+    .fill("0917 555 0132")
   const next = form.getByRole("button", { name: "Continue", exact: true })
   await next.press("Enter")
   await form.getByLabel("Company", { exact: true }).fill("Example Team")
-  await form.getByLabel("Your role", { exact: true }).fill("Team lead")
+  await form.getByLabel("Designation", { exact: true }).fill("Team lead")
   await next.press("Enter")
   await expect(form.getByRole("heading", { name: /Step 3 of 4/ })).toBeFocused()
   const header = page.locator("header").first()
-  for (const label of ["Preferred programme", "Number of attendees"]) {
+  for (const label of ["Number of attendees"]) {
     const trigger = form.getByRole("combobox", { name: label, exact: true })
     await trigger.scrollIntoViewIfNeeded()
     const scrollY = await page.evaluate(() => window.scrollY)
@@ -134,8 +161,11 @@ test("Form dropdowns preserve the sticky header and scroll position", async ({
   }
   await next.press("Enter")
   await expect(
-    form.getByRole("combobox", { name: "Preferred programme", exact: true })
-  ).toHaveAccessibleDescription("Pick the closest programme.")
+    form.getByRole("checkbox", {
+      name: "Leadership Training & Development",
+      exact: true,
+    })
+  ).toHaveAccessibleDescription(/Select at least one programme/)
 })
 
 test("Corporate form labels, errors and overlapping Continue activations", async ({
@@ -144,12 +174,15 @@ test("Corporate form labels, errors and overlapping Continue activations", async
   await page.goto("/corporate-training#inquiry")
   const form = page.locator("form")
   await expect(form).toHaveAttribute("aria-busy", "false")
-  const name = form.getByLabel("Full name", { exact: true })
+  const name = form.getByLabel("Full name (optional)", { exact: true })
+  await name.fill("A")
   await name.press("Enter")
   await expect(name).toBeFocused()
   await expect(name).toHaveAttribute("aria-invalid", "true")
-  await expect(name).toHaveAccessibleDescription("Please enter your full name.")
-  await form.getByText("Full name", { exact: true }).click()
+  await expect(name).toHaveAccessibleDescription(
+    "Enter at least two characters for the contact person."
+  )
+  await form.getByText("Full name (optional)", { exact: true }).click()
   await expect(name).toBeFocused()
   await fillInquiry(form)
   await expect(name).toHaveAttribute("aria-invalid", "false")
@@ -168,8 +201,11 @@ test("Corporate form labels, errors and overlapping Continue activations", async
   await expect(form.getByRole("heading", { name: /Step 2 of 4/ })).toBeVisible()
   await forward.click()
   await expect(
-    form.getByLabel("Preferred programme", { exact: true })
-  ).toHaveText("Leadership Training & Development")
+    form.getByRole("checkbox", {
+      name: "Leadership Training & Development",
+      exact: true,
+    })
+  ).toBeChecked()
   await expect
     .poll(() =>
       form.evaluate((element) => {

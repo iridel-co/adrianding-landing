@@ -1,6 +1,6 @@
 import { WorkshopsCalendar } from "@/app/_components/workshops-calendar"
 import { WorkshopTagFilter } from "@/app/_components/workshop-tag-filter"
-import { getPublicWorkshop, getPublicWorkshops } from "@/lib/public-api"
+import { getPublicWorkshop, getWorkshopCatalogue } from "@/lib/public-api"
 import type { PublicWorkshop } from "@/lib/public-content"
 import { PastWorkshops } from "./past"
 
@@ -12,7 +12,7 @@ function hasLapsed(workshop: PublicWorkshop) {
 }
 
 export async function WorkshopsList() {
-  const workshops = await getPublicWorkshops()
+  const workshops = await getWorkshopCatalogue()
   const details = await Promise.all(
     workshops.map((workshop) => getPublicWorkshop(workshop.slug))
   )

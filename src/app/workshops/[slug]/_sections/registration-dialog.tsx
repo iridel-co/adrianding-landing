@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useState } from "react"
+import type { GroupBookingPricing } from "./workshop-prices"
 import { workshopVenue } from "@/lib/public-workshops"
 
 import {
@@ -16,11 +18,12 @@ import { getWorkshopAvailability } from "@/lib/workshop-availability"
 import { RegistrationForm } from "./registration-form"
 
 type Props = {
-  workshop: Workshop
+  workshop: Workshop & { pricing?: GroupBookingPricing | null }
   triggerLabel?: string
   variant?: ButtonProps["variant"]
   className?: string
   tabIndex?: number
+  groupPricing?: GroupBookingPricing
 }
 
 /**
@@ -33,11 +36,14 @@ export function RegistrationDialog({
   variant = "brand",
   className,
   tabIndex,
+  groupPricing,
 }: Props) {
   const availability = getWorkshopAvailability(workshop)
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
   return (
     <Dialog>
-      <DialogTrigger asChild disabled={!availability.canRegister}>
+      <DialogTrigger asChild disabled={!hydrated || !availability.canRegister}>
         <Button
           variant={variant}
           size="lg"
@@ -56,9 +62,9 @@ export function RegistrationDialog({
           )
             event.preventDefault()
         }}
-        className="max-h-[90dvh] w-[calc(100%-2rem)] min-w-0 gap-6 overflow-x-hidden overflow-y-auto p-6 sm:max-w-2xl sm:p-10"
+        className={`top-[calc(50%+var(--nav-h)/2)] flex max-h-[calc(100dvh-var(--nav-h)-2rem)] w-[calc(100%-2rem)] min-w-0 flex-col gap-4 overflow-hidden p-4 sm:gap-6 sm:p-10 ${groupPricing ? "sm:max-w-3xl" : "sm:max-w-2xl"}`}
       >
-        <DialogHeader className="gap-3">
+        <DialogHeader className="shrink-0 gap-3">
           <DialogTitle className="text-3xl font-semibold tracking-tight">
             Reserve your seat
           </DialogTitle>
@@ -70,7 +76,7 @@ export function RegistrationDialog({
         </DialogHeader>
         <RegistrationForm
           slug={workshop.slug}
-          price={workshop.price}
+          price={{ fallback: workshop.price, pricing: workshop.pricing }}
           workshopSessionId={workshop.workshopSessionId}
           intake={workshop.intake}
           workshopTitle={workshop.title}
@@ -78,6 +84,7 @@ export function RegistrationDialog({
           venue={workshopVenue(workshop.venue, workshop.city)}
           availability={availability}
           phone={workshop.contactPhone}
+          groupPricing={groupPricing}
         />
       </DialogContent>
     </Dialog>

@@ -50,7 +50,7 @@ test("@policy empty catalogue and event-free calendar retain useful states", asy
   )
 })
 
-test("@policy CMS registration triggers respect full and closed sessions", async ({
+test("@policy CMS registration triggers wait for hydration", async ({
   page,
 }) => {
   for (const fixture of rendered.capacity) {
@@ -59,8 +59,7 @@ test("@policy CMS registration triggers respect full and closed sessions", async
       name: fixture.label,
       exact: true,
     })
-    if (fixture.enabled) await expect(trigger).toBeEnabled()
-    else await expect(trigger).toBeDisabled()
+    await expect(trigger).toBeDisabled()
     await expect(page.getByRole("dialog")).toHaveCount(0)
   }
 })

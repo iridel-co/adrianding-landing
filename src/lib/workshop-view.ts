@@ -1,6 +1,10 @@
 import { z } from "zod"
 import type { IntakeConfig } from "./intake"
-import type { PublicWorkshop, PublicWorkshopDetail } from "./public-content"
+import type {
+  PublicSession,
+  PublicWorkshop,
+  PublicWorkshopDetail,
+} from "./public-content"
 import { formatPublicPrice, publicSessionTimestamps } from "./public-content"
 import type { Workshop } from "./workshops"
 import {
@@ -9,6 +13,12 @@ import {
   workshopPrice,
 } from "./public-workshops"
 
+export type WorkshopPrices = {
+  regular: number
+  earlyBird?: NonNullable<PublicSession["earlyBird"]>
+  groupDiscounts?: PublicSession["groupDiscounts"]
+}
+
 // Keep the existing workshop presentation model at the CMS boundary.
 export function workshopView(
   content: PublicWorkshopDetail,
@@ -16,7 +26,10 @@ export function workshopView(
   intake?: IntakeConfig,
   selectedSessionId?: string,
   lastSession?: PublicWorkshop["lastSession"]
-): Workshop & { primerVideoUrl: string | null } {
+): Workshop & {
+  primerVideoUrl: string | null
+  pricing: WorkshopPrices | null
+} {
   const session =
     content.sessions.find((item) => item.id === selectedSessionId) ??
     content.sessions.find((item) => item.isRegistrationOpen) ??
@@ -30,6 +43,7 @@ export function workshopView(
     completedSession ||
     (session && !session.isRegistrationOpen && session.endDate < today)
   )
+  const promo = session?.earlyBird
   return {
     slug: content.slug,
     title: content.title,
@@ -48,6 +62,19 @@ export function workshopView(
     price: completedSession
       ? formatPublicPrice(completedSession.price)
       : workshopPrice({ ...content, nextSession: session }),
+    pricing:
+      session && !past
+        ? {
+            regular: session.price.centavos,
+            groupDiscounts: session.groupDiscounts,
+            earlyBird:
+              promo &&
+              Date.parse(promo.startsAt) < Date.parse(promo.endsAt) &&
+              promo.centavos < session.price.centavos
+                ? promo
+                : undefined,
+          }
+        : null,
     image: content.heroImage?.url ?? "",
     status: past
       ? "past"

@@ -1,5 +1,6 @@
 "use client"
 
+import type { GroupBookingPricing } from "./workshop-prices"
 import { WorkshopAvailabilityText } from "@/app/_components/workshop-availability-text"
 
 import { useEffect, useState } from "react"
@@ -21,7 +22,13 @@ import { RegistrationDialog } from "./registration-dialog"
  * before it ever reaches the black footer avoids a light bar cutting across it
  * without needing any spacer at all.
  */
-export function StickyRegisterBar({ workshop }: { workshop: Workshop }) {
+export function StickyRegisterBar({
+  workshop,
+  groupPricing,
+}: {
+  workshop: Workshop
+  groupPricing?: GroupBookingPricing
+}) {
   const [shown, setShown] = useState(false)
 
   useEffect(() => {
@@ -93,6 +100,7 @@ export function StickyRegisterBar({ workshop }: { workshop: Workshop }) {
 
         <RegistrationDialog
           workshop={workshop}
+          groupPricing={groupPricing}
           triggerLabel="Register"
           className="max-w-full whitespace-normal"
           tabIndex={shown ? undefined : -1}

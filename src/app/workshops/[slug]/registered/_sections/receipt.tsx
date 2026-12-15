@@ -14,10 +14,10 @@ export function RegisteredReceipt({
   workshop: Workshop & { primerVideoUrl?: string | null }
 }) {
   const [receipt, setReceipt] = useState<WorkshopReceipt | null>(null)
-  useEffect(
-    () => setReceipt(readReceipt("workshop", workshop.slug)),
-    [workshop.slug]
-  )
+  useEffect(() => {
+    const saved = readReceipt("workshop", workshop.slug)
+    setReceipt(saved?.sample ? null : saved)
+  }, [workshop.slug])
   const selected = receipt
     ? {
         ...workshop,
@@ -33,7 +33,7 @@ export function RegisteredReceipt({
       <RegisteredConfirmed workshop={selected} receipt={receipt} />
       {receipt && <RegisteredPayment workshop={selected} receipt={receipt} />}
       <RegisteredPrimer workshop={selected} />
-      <RegisteredExpect workshop={selected} />
+      <RegisteredExpect workshop={selected} groupSize={receipt?.groupSize} />
     </>
   )
 }
