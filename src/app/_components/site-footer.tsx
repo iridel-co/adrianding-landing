@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import {
   Instagram,
   Linkedin,
@@ -64,6 +65,22 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[1.4fr_1fr_1fr] md:gap-12">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
+            <div className="mb-5 flex flex-wrap items-center justify-center gap-5 md:justify-start">
+              <Image
+                src="/images/logos/maximum-impact-footer.webp"
+                alt="Maximum Impact"
+                width={384}
+                height={433}
+                className="h-20 w-auto"
+              />
+              <Image
+                src="/images/logos/cpd-footer.webp"
+                alt="Centre for Personal Development (CPD)"
+                width={384}
+                height={292}
+                className="h-20 w-auto"
+              />
+            </div>
             <p className="max-w-sm leading-relaxed text-white/50">
               Leadership development, corporate training and keynotes from the
               CEO of Maximum Impact PH. 20+ years, 20,000+ leaders trained.

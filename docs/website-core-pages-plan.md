@@ -1,5 +1,10 @@
 # Website Design and Core Pages Delivery Plan
 
+### Footer logos
+
+The supplied Maximum Impact and CPD logos sit above the leadership
+description in the footer. The footer uses 0998 886 2633.
+
 ### Client logo hover labels
 
 The Home and Corporate Training logo walls use the company name supplied by
