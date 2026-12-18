@@ -5,6 +5,7 @@ import {
   Phone,
   UserRound,
 } from "lucide-react"
+import type { ReactNode } from "react"
 import { ReviewDetails } from "@/app/_components/review-details"
 import type { FormValues } from "./registration-model"
 
@@ -14,16 +15,18 @@ export function RegistrationReview({
   workshopTitle,
   schedule,
   venue,
+  children,
 }: {
   values?: <K extends keyof FormValues>(key: K) => FormValues[K]
   price?: string
   workshopTitle: string
   schedule: string
   venue: string
+  children?: ReactNode
 }) {
   return (
-    <div className="border-border/60 bg-muted/30 rounded-xl border p-3 sm:p-4">
-      <div className="flex items-start gap-2">
+    <div className="border-border/60 bg-muted/30 flex min-h-0 flex-col rounded-xl border p-3 sm:p-4">
+      <div className="flex shrink-0 items-start gap-2">
         <BookOpen aria-hidden className="text-brand mt-1 size-4 shrink-0" />
         <div className="flow-root min-w-0 flex-1 [overflow-wrap:anywhere]">
           {price && (
@@ -52,30 +55,35 @@ export function RegistrationReview({
           </p>
         </div>
       </div>
-      {values && (
-        <div className="border-border/60 mt-4 border-t pt-3">
-          <h3 className="mb-3 text-sm font-semibold">Registrant details</h3>
-          <ReviewDetails
-            bare
-            items={[
-              {
-                label: "Name",
-                value: values("fullName") || "—",
-                icon: UserRound,
-              },
-              {
-                label: "Occupation / role",
-                value: values("occupation") || "N/A",
-                icon: BriefcaseBusiness,
-              },
-              {
-                label: "Mobile number",
-                value: values("phone") || "—",
-                icon: Phone,
-              },
-              { label: "Email", value: values("email") || "—", icon: Mail },
-            ]}
-          />
+      {(children || values) && (
+        <div className="border-border/60 mt-4 flex min-h-0 flex-col border-t pt-3">
+          <h3 className="mb-3 shrink-0 text-sm font-semibold">
+            Registrant details
+          </h3>
+          {children}
+          {values && (
+            <ReviewDetails
+              bare
+              items={[
+                {
+                  label: "Name",
+                  value: values("fullName") || "—",
+                  icon: UserRound,
+                },
+                {
+                  label: "Occupation / role",
+                  value: values("occupation") || "N/A",
+                  icon: BriefcaseBusiness,
+                },
+                {
+                  label: "Mobile number",
+                  value: values("phone") || "—",
+                  icon: Phone,
+                },
+                { label: "Email", value: values("email") || "—", icon: Mail },
+              ]}
+            />
+          )}
         </div>
       )}
     </div>

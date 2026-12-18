@@ -155,17 +155,16 @@ export function GroupBooking({
       )}
       {step === 3 && (
         <div
-          className="flex min-h-0 flex-col gap-3 pb-1"
+          className="flex min-h-0 flex-col pb-1"
           data-slot="group-booking-content"
         >
-          <div className="shrink-0">
-            <RegistrationReview
-              workshopTitle={title}
-              schedule={schedule}
-              venue={venue}
-            />
-          </div>
-          <RegistrationAttendees people={[contact, ...people.slice(1)]} />
+          <RegistrationReview
+            workshopTitle={title}
+            schedule={schedule}
+            venue={venue}
+          >
+            <RegistrationAttendees people={[contact, ...people.slice(1)]} />
+          </RegistrationReview>
         </div>
       )}
       {step >= 2 && (
