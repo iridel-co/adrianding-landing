@@ -71,14 +71,14 @@ export function SiteFooter() {
                 alt="Maximum Impact"
                 width={384}
                 height={433}
-                className="h-20 w-auto"
+                className="h-10 w-auto"
               />
               <Image
                 src="/images/logos/cpd-footer.webp"
                 alt="Centre for Personal Development (CPD)"
                 width={384}
                 height={292}
-                className="h-20 w-auto"
+                className="h-10 w-auto"
               />
             </div>
             <p className="max-w-sm leading-relaxed text-white/50">
