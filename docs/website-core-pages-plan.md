@@ -32,7 +32,8 @@ apex domain and rejects the www origin.
 Both booking types share contact and details steps, with salary range shown
 only for individuals. Groups add attendees in Step 3. The final group step
 shows workshop details above the attendee table, with a subtle divider in the
-shared review card. The estimated group total appears below the card.
+shared review card. Both booking types show the venue beneath the date and time.
+The estimated group total appears below the card.
 
 The attendee step uses editable rows with the point person first. From six
 through nine selected seats, the form shows how many more reach the 10% tier

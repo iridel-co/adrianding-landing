@@ -51,7 +51,8 @@ export function RegistrationReview({
           <p className="text-muted-foreground text-xs">Workshop</p>
           <h3 className="text-base font-semibold">{workshopTitle}</h3>
           <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
-            <span className="mr-3">{schedule}</span> <span>{venue}</span>
+            <span className="block">{schedule}</span>
+            <span className="block">{venue}</span>
           </p>
         </div>
       </div>
